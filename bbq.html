@@ -613,7 +613,7 @@
   <img src="bbq-fv.png" alt="婚活BBQ 30〜35歳限定 | 西東京市 憩いの森公園">
   <!-- LINEで申し込むボタン（画像上の透明オーバーレイ） -->
   <!-- href の YOUR_LINE_URL_HERE を差し替えてください -->
-  <a href="YOUR_LINE_URL_HERE" class="line-overlay" target="_blank"
+  <a href="https://lin.ee/PCpqf47" class="line-overlay" target="_blank"
      onclick="if(typeof fbq!=='undefined'){fbq('trackCustom','LINE_Click');fbq('track','Lead');}"
      aria-label="LINEで申し込む"></a>
 </div>
@@ -724,10 +724,10 @@
     <div class="flow-card">
       <div class="flow-card-title">申込の流れ</div>
       <div class="flows">
-        <div class="flow"><div class="flow-num">1</div><div class="flow-text">申込ページで仮申し込み</div></div>
-        <div class="flow"><div class="flow-num">2</div><div class="flow-text">LINEで本申し込み</div></div>
-        <div class="flow"><div class="flow-num">3</div><div class="flow-text">支払い完了で参加確定</div></div>
-        <div class="flow"><div class="flow-num">4</div><div class="flow-text">満席の場合は次回に優先案内</div></div>
+        <div class="flow"><div class="flow-num">1</div><div class="flow-text">LINEで仮申し込み</div></div>
+        <div class="flow"><div class="flow-num">2</div><div class="flow-text">性別とお名前と年齢を返信</div></div>
+        <div class="flow"><div class="flow-num">3</div><div class="flow-text">人数調整後に決済リンクが届く</div></div>
+        <div class="flow"><div class="flow-num">4</div><div class="flow-text">支払い完了で参加確定</div></div>
       </div>
     </div>
   </div>
@@ -750,67 +750,11 @@
     <div class="seat">女性 残り <strong>5</strong> 席</div>
   </div>
   <!-- LINEボタン：href の YOUR_LINE_URL_HERE を差し替えてください -->
-  <a href="YOUR_LINE_URL_HERE" class="btn-line"
+  <a href="https://lin.ee/PCpqf47" class="btn-line"
      style="max-width:320px;margin:0 auto;display:block;position:relative;"
      target="_blank">
     LINEで申し込む
   </a>
-</section>
-
-<!-- 波（緑→白） -->
-<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:#2D8A3E">
-  <path d="M0,28 C200,56 400,0 600,28 C800,56 1000,0 1200,28 L1200,56 L0,56 Z" fill="white"/>
-</svg>
-
-<!-- ===== FORM ===== -->
-<section class="form-sec">
-  <h2 class="sec-title" style="margin-bottom:20px">
-    <span class="slash">＼</span>
-    仮申し込みフォーム
-    <span class="slash">//</span>
-  </h2>
-
-  <div class="form-box">
-    <p class="form-heading">まずここから仮申し込み！</p>
-
-    <div id="form-area">
-      <form id="apply-form" onsubmit="handleSubmit(event)" novalidate>
-        <div class="fg">
-          <label class="flabel">お名前<span class="req">*</span></label>
-          <input class="finput" type="text" id="inp-name" placeholder="山田 花子" required autocomplete="name">
-        </div>
-        <div class="fg">
-          <label class="flabel">年齢<span class="req">*</span></label>
-          <input class="finput" type="number" id="inp-age" placeholder="30" min="30" max="35" required>
-        </div>
-        <div class="fg">
-          <label class="flabel">性別<span class="req">*</span></label>
-          <div class="radio-group">
-            <label class="radio-opt"><input type="radio" name="gender" value="male" required>男性</label>
-            <label class="radio-opt"><input type="radio" name="gender" value="female">女性</label>
-          </div>
-        </div>
-        <div class="fg">
-          <label class="check-opt">
-            <input type="checkbox" id="inp-single" required>
-            私は独身です
-          </label>
-        </div>
-        <button type="submit" class="btn-submit">仮申し込みする</button>
-      </form>
-    </div>
-
-    <div class="form-done" id="form-done">
-      <p>
-        仮申し込みを受け付けました！<br>
-        続きはLINEで本申し込みをしてください
-      </p>
-      <!-- LINEボタン：href の YOUR_LINE_URL_HERE を差し替えてください -->
-      <a href="YOUR_LINE_URL_HERE" class="btn-line" target="_blank">
-        LINEで本申し込みをする
-      </a>
-    </div>
-  </div>
 </section>
 
 <!-- ===== FOOTER ===== -->
@@ -822,28 +766,8 @@
 </footer>
 
 <script>
-function handleSubmit(e) {
-  e.preventDefault();
-  const name   = document.getElementById('inp-name').value.trim();
-  const age    = parseInt(document.getElementById('inp-age').value, 10);
-  const gender = document.querySelector('input[name="gender"]:checked');
-  const single = document.getElementById('inp-single').checked;
-
-  if (!name)                      { alert('お名前を入力してください'); return; }
-  if (!age || age < 30 || age > 35) { alert('参加対象は30〜35歳です'); return; }
-  if (!gender)                    { alert('性別を選択してください'); return; }
-  if (!single)                    { alert('「私は独身です」にチェックをお願いします'); return; }
-
-  if (typeof fbq !== 'undefined') { fbq('track', 'Lead'); }
-
-  document.getElementById('form-area').style.display = 'none';
-  const done = document.getElementById('form-done');
-  done.classList.add('show');
-  done.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
 document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('.btn-line').forEach(function(btn) {
+  document.querySelectorAll('.btn-line, .line-overlay').forEach(function(btn) {
     btn.addEventListener('click', function() {
       if (typeof fbq !== 'undefined') {
         fbq('trackCustom', 'LINE_Click');
