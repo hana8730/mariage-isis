@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>婚活BBQ 30〜35歳限定 | mariage.isis</title>
+  <meta name="description" content="西東京市いこいの森公園で開催！30〜35歳限定、男女各5名の少人数婚活BBQ。mariage.isis主催。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '800557740590259');
+  fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #FFD83D;
+      --green:  #2D8A3E;
+      --blue:   #1A56A0;
+      --orange: #E8622A;
+      --amber:  #FFA820;
+      --red:    #C0392B;
+      --white:  #FFFFFF;
+      --bg:     #F6FFF8;
+      --text:   #1E1E1E;
+      --mid:    #555;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ===== HERO FV IMAGE ===== */
+    .hero-fv { position: relative; display: block; line-height: 0; }
+    .hero-fv img { width: 100%; display: block; }
+    /* LINEボタンオーバーレイ: 画像(1414x2000)でボタンは top≈83% left≈14% width≈72% height≈5% */
+    .hero-fv .line-overlay {
+      position: absolute;
+      top: 83%;
+      left: 14%;
+      width: 72%;
+      height: 5%;
+      cursor: pointer;
+    }
+
+    /* ===== HERO — TOP YELLOW ===== */
+    .hero-top {
+      background: var(--yellow);
+      padding: 28px 20px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Scattered diagonal decorations */
+    .hero-top .deco,
+    .hero-bottom .deco {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hero-top .deco span,
+    .hero-bottom .deco span {
+      position: absolute;
+      border-radius: 3px;
+    }
+
+    /* top deco shapes */
+    .hero-top .deco .s1  { width:30px;height:9px;  background:var(--orange);transform:rotate(-22deg);top:18%;left:4%;  opacity:.85; }
+    .hero-top .deco .s2  { width:22px;height:7px;  background:var(--amber); transform:rotate(18deg); top:55%;left:3%;  opacity:.8;  }
+    .hero-top .deco .s3  { width:28px;height:9px;  background:var(--orange);transform:rotate(15deg); top:12%;right:5%;opacity:.85; }
+    .hero-top .deco .s4  { width:20px;height:7px;  background:var(--amber); transform:rotate(-20deg);top:70%;right:4%;opacity:.9;  }
+    .hero-top .deco .s5  { width:18px;height:6px;  background:#fff;         transform:rotate(28deg); top:40%;left:7%;  opacity:.6;  }
+    .hero-top .deco .s6  { width:16px;height:6px;  background:#fff;         transform:rotate(-15deg);top:30%;right:7%;opacity:.6;  }
+
+    /* Colorful catch headline */
+    .catch-title {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+      letter-spacing: .02em;
+    }
+
+    .c-or { color: var(--orange); }
+    .c-gr { color: var(--green);  }
+
+    /* Big-number subtitle */
+    .num-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .num      { font-size: 66px; font-weight: 900; line-height: 1; }
+    .unit-sm  { font-size: 14px; font-weight: 700; padding-bottom: 4px; }
+    .bbq-word { font-size: 34px; font-weight: 900; margin-left: 4px; }
+
+    /* ===== HERO PHOTO ===== */
+    .hero-photo-wrap { width: 100%; overflow: hidden; line-height: 0; }
+
+    .hero-photo {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      max-height: 280px;
+    }
+
+    /* Photo placeholder (shown when image not found) */
+    .hero-photo-wrap .ph {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #d8d0c0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #888;
+      /* ★ bbq-photo.jpg をリポジトリに追加するとここに表示されます ★ */
+    }
+
+    /* ===== HERO — BOTTOM YELLOW ===== */
+    .hero-bottom {
+      background: var(--yellow);
+      padding: 16px 20px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* bottom deco shapes */
+    .hero-bottom .deco .s1  { width:28px;height:9px;  background:var(--orange);transform:rotate(20deg); top:30%;left:3%;  opacity:.85; }
+    .hero-bottom .deco .s2  { width:20px;height:7px;  background:var(--amber); transform:rotate(-18deg);top:60%;left:2%;  opacity:.8;  }
+    .hero-bottom .deco .s3  { width:26px;height:8px;  background:var(--orange);transform:rotate(-22deg);top:20%;right:3%;opacity:.85; }
+    .hero-bottom .deco .s4  { width:18px;height:6px;  background:var(--amber); transform:rotate(15deg); top:65%;right:4%;opacity:.9;  }
+    .hero-bottom .deco .s5  { width:16px;height:6px;  background:#fff;         transform:rotate(25deg); top:45%;left:6%;  opacity:.55; }
+    .hero-bottom .deco .s6  { width:14px;height:5px;  background:#fff;         transform:rotate(-12deg);top:50%;right:6%;opacity:.55; }
+    .hero-bottom .deco .s7  { width:22px;height:7px;  background:var(--orange);transform:rotate(8deg);  top:80%;left:8%;  opacity:.7;  }
+    .hero-bottom .deco .s8  { width:18px;height:6px;  background:var(--amber); transform:rotate(-25deg);top:85%;right:7%;opacity:.75; }
+
+    /* Gender badge */
+    .gender-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border-radius: 50px;
+      padding: 8px 24px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,.12);
+      position: relative;
+      z-index: 1;
+    }
+
+    .gb-m {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 900;
+      color: white;
+      background: var(--orange);
+    }
+
+    .gb-f {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 900;
+      color: white;
+      background: var(--amber);
+    }
+
+    .gb-text { font-size: 22px; font-weight: 900; }
+
+    /* Tagline */
+    .hero-tagline {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .plus { color: var(--orange); font-size: 16px; font-weight: 900; }
+
+    /* Info box */
+    .hero-info-box {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .info-row {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .info-row:last-child { margin-bottom: 0; }
+    .info-label { color: var(--green); }
+    .info-val   { color: var(--orange); }
+
+    /* AI banner */
+    .hero-ai-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--amber);
+      margin: 0 -20px 20px;
+      padding: 11px 20px;
+      font-size: 15px;
+      font-weight: 900;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Stripe borders on AI banner */
+    .hero-ai-banner::before,
+    .hero-ai-banner::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--orange) 0, var(--orange) 12px,
+        transparent 12px, transparent 24px
+      );
+    }
+    .hero-ai-banner::before { top: 0; }
+    .hero-ai-banner::after  { bottom: 0; }
+
+    .ai-icon  { font-size: 22px; }
+
+    .ai-label {
+      background: var(--red);
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    /* LINE CTA button */
+    .btn-line {
+      display: block;
+      background: white;
+      color: var(--green);
+      border: 3px solid var(--green);
+      border-radius: 50px;
+      padding: 17px 24px;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: inherit;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 28px;
+    }
+
+    .btn-line:hover { background: var(--green); color: white; }
+
+    /* ===== WAVE ===== */
+    .wave { display: block; width: 100%; margin-bottom: -2px; }
+
+    /* ===== SECTIONS ===== */
+    .section       { padding: 44px 20px; background: white; }
+    .section-alt   { padding: 44px 20px; background: #F0FBF4; }
+    .section-cream { padding: 44px 20px; background: #FFFBF0; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .sec-title .slash { color: var(--blue); font-size: 22px; font-weight: 900; }
+
+    /* ===== AI GIFT SECTION ===== */
+    .gift-section {
+      background: linear-gradient(135deg, #E8622A 0%, #C0392B 100%);
+      color: white;
+      padding: 36px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gift-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.1) 2px, transparent 2px),
+        radial-gradient(circle, rgba(255,216,61,.12) 2px, transparent 2px);
+      background-size: 40px 40px, 60px 60px;
+      background-position: 0 0, 20px 20px;
+      pointer-events: none;
+    }
+
+    .gift-label {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 18px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .gift-title {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.4;
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .gift-title em { font-style: normal; color: var(--yellow); }
+
+    .gift-sub { font-size: 13px; opacity: .85; position: relative; }
+
+    /* ===== 3つの仕組み ===== */
+    .features-grid { display: flex; flex-direction: column; gap: 14px; }
+
+    .feat-card {
+      background: #FFF8F5;
+      border: 2px solid #FFD0BC;
+      border-radius: 14px;
+      padding: 20px 18px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .feat-num {
+      width: 44px; height: 44px;
+      background: var(--orange);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .feat-body h3 { font-size: 15px; font-weight: 900; color: var(--orange); margin-bottom: 6px; }
+    .feat-body p  { font-size: 13px; color: var(--mid); line-height: 1.7; }
+
+    /* ===== 当日の流れ ===== */
+    .timeline { display: flex; flex-direction: column; }
+    .tl-item { display: flex; gap: 14px; padding-bottom: 20px; }
+    .tl-item:last-child { padding-bottom: 0; }
+
+    .tl-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 60px;
+      flex-shrink: 0;
+    }
+
+    .tl-time { font-size: 13px; font-weight: 900; color: var(--green); white-space: nowrap; }
+    .tl-dot  { width: 12px; height: 12px; border-radius: 50%; background: var(--green); flex-shrink: 0; margin: 5px 0; }
+    .tl-line { width: 2px; background: #c5e8cc; flex-grow: 1; }
+    .tl-item:last-child .tl-line { display: none; }
+    .tl-text { font-size: 15px; font-weight: 700; padding-top: 1px; }
+
+    /* ===== 安心の約束 ===== */
+    .promises { display: flex; flex-direction: column; gap: 10px; }
+
+    .promise {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: white;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    }
+
+    .prom-check {
+      width: 24px; height: 24px;
+      background: var(--green);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .prom-text { font-size: 14px; font-weight: 500; line-height: 1.65; }
+
+    /* ===== 参加費 + 申込 ===== */
+    .fee-flow-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    @media (max-width: 480px) { .fee-flow-wrap { grid-template-columns: 1fr; } }
+
+    .fee-card {
+      background: var(--yellow);
+      border-radius: 14px;
+      padding: 20px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fee-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,.22) 1px, transparent 1px),
+        linear-gradient(-45deg, rgba(255,255,255,.22) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .fee-card-title { font-size: 13px; font-weight: 900; color: var(--green); margin-bottom: 10px; position: relative; }
+    .fee-price      { font-size: 17px; font-weight: 900; position: relative; margin-bottom: 10px; line-height: 1.6; }
+    .fee-price span { display: block; }
+    .fee-note       { font-size: 11px; color: var(--mid); position: relative; line-height: 1.8; }
+
+    .flow-card { background: white; border: 2px solid #c5e8cc; border-radius: 14px; padding: 20px 16px; }
+    .flow-card-title { font-size: 13px; font-weight: 900; color: var(--green); margin-bottom: 10px; }
+
+    .flows { display: flex; flex-direction: column; gap: 10px; }
+    .flow  { display: flex; gap: 10px; align-items: flex-start; }
+
+    .flow-num {
+      width: 24px; height: 24px;
+      background: var(--green);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .flow-text { font-size: 13px; font-weight: 700; line-height: 1.5; }
+
+    /* ===== FINAL CTA ===== */
+    .final-cta {
+      background: var(--green);
+      color: white;
+      padding: 44px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .final-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,.1) 1px, transparent 1px),
+        linear-gradient(-45deg, rgba(255,255,255,.1) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,216,61,.2) 2px, transparent 2px);
+      background-size: 24px 24px, 24px 24px, 48px 48px;
+      background-position: 0 0, 0 0, 12px 12px;
+    }
+
+    .cta-title { font-size: 21px; font-weight: 900; margin-bottom: 16px; position: relative; line-height: 1.5; }
+
+    .seats { display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; position: relative; flex-wrap: wrap; }
+
+    .seat {
+      background: rgba(255,255,255,.18);
+      border: 2px solid rgba(255,255,255,.5);
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .seat strong { font-size: 20px; }
+
+    /* ===== FORM ===== */
+    .form-sec { padding: 44px 20px; background: white; }
+
+    .form-box { border: 2px solid var(--green); border-radius: 16px; padding: 26px 20px; }
+
+    .form-heading { text-align: center; font-size: 17px; font-weight: 900; color: var(--green); margin-bottom: 24px; }
+
+    .fg { margin-bottom: 18px; }
+
+    .flabel { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--mid); }
+    .flabel .req { color: #e53935; margin-left: 4px; }
+
+    .finput {
+      width: 100%;
+      padding: 13px 14px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      -webkit-appearance: none;
+      transition: border-color .2s;
+    }
+
+    .finput:focus { outline: none; border-color: var(--green); }
+
+    .radio-group { display: flex; gap: 24px; }
+
+    .radio-opt { display: flex; align-items: center; gap: 7px; font-size: 15px; cursor: pointer; }
+    .radio-opt input { width: 18px; height: 18px; accent-color: var(--green); }
+
+    .check-opt { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; cursor: pointer; line-height: 1.65; }
+    .check-opt input { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; margin-top: 3px; }
+
+    .btn-submit {
+      width: 100%;
+      background: white;
+      color: var(--green);
+      border: 3px solid var(--green);
+      border-radius: 50px;
+      padding: 17px;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background .2s, color .2s;
+    }
+
+    .btn-submit:hover { background: var(--green); color: white; }
+
+    .form-done { display: none; text-align: center; padding: 10px 0; }
+    .form-done.show { display: block; }
+    .form-done p { font-size: 15px; line-height: 1.9; margin-bottom: 20px; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #f0f0f0;
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #888;
+      line-height: 1.9;
+    }
+
+    @media (max-width: 400px) {
+      .catch-title { font-size: 20px; }
+      .num { font-size: 54px; }
+      .bbq-word { font-size: 28px; }
+      .btn-line { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HERO FV IMAGE ===== -->
+<div class="hero-fv">
+  <img src="bbq-fv.png" alt="婚活BBQ 30〜35歳限定 | 西東京市 憩いの森公園">
+  <!-- LINEで申し込むボタン（画像上の透明オーバーレイ） -->
+  <!-- href の YOUR_LINE_URL_HERE を差し替えてください -->
+  <a href="YOUR_LINE_URL_HERE" class="line-overlay" target="_blank"
+     onclick="if(typeof fbq!=='undefined'){fbq('trackCustom','LINE_Click');fbq('track','Lead');}"
+     aria-label="LINEで申し込む"></a>
+</div>
+
+<!-- 波（黄→赤オレンジ） -->
+<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:#FFD83D">
+  <path d="M0,28 C200,56 400,0 600,28 C800,56 1000,0 1200,28 L1200,56 L0,56 Z" fill="#E8622A"/>
+</svg>
+
+<!-- ===== AI GIFT PROMINENT ===== -->
+<section class="gift-section">
+  <div class="gift-label">参加者全員に</div>
+  <p class="gift-title">
+    自分専用の<br>
+    <em>AI婚活アプリ</em>を<br>
+    プレゼント
+  </p>
+  <p class="gift-sub">当日の気づきをまとめて 次の一歩を提案します</p>
+</section>
+
+<!-- 波（赤→白） -->
+<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:#C0392B">
+  <path d="M0,28 C200,0 400,56 600,28 C800,0 1000,56 1200,28 L1200,56 L0,56 Z" fill="white"/>
+</svg>
+
+<!-- ===== 会話が弾む3つの仕組み ===== -->
+<section class="section">
+  <h2 class="sec-title">
+    <span class="slash">＼</span>
+    会話が弾む3つの仕組み
+    <span class="slash">//</span>
+  </h2>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-num">1</div>
+      <div class="feat-body">
+        <h3>ゲームと心理学の掛け算</h3>
+        <p>話が盛り上がるように設計された<br>
+        ゲームの数々<br>
+        なぜ盛り上がるのかは当日のお楽しみです</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-num">2</div>
+      <div class="feat-body">
+        <h3>あなた専用のAIがサポート</h3>
+        <p>あなた専用のAIが婚活の流れをサポートします<br>
+        当日の気づきもまとめてくれます</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-num">3</div>
+      <div class="feat-body">
+        <h3>仲人のリアルな話</h3>
+        <p>実際に仲人からリアルな話が聞けます<br>
+        今後の婚活に役立つ話が満載です</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 波（白→薄緑） -->
+<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:white">
+  <path d="M0,28 C200,56 400,0 600,28 C800,56 1000,0 1200,28 L1200,56 L0,56 Z" fill="#F0FBF4"/>
+</svg>
+
+<!-- ===== 当日の流れ ===== -->
+<section class="section-alt">
+  <h2 class="sec-title">
+    <span class="slash">＼</span>
+    当日の流れ
+    <span class="slash">//</span>
+  </h2>
+
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-left"><div class="tl-time">11:00</div><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-text">受付</div></div>
+    <div class="tl-item"><div class="tl-left"><div class="tl-time">11:10</div><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-text">自己紹介</div></div>
+    <div class="tl-item"><div class="tl-left"><div class="tl-time">11:30</div><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-text">グループワーク</div></div>
+    <div class="tl-item"><div class="tl-left"><div class="tl-time">12:00</div><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-text">バーベキュー開始</div></div>
+    <div class="tl-item"><div class="tl-left"><div class="tl-time">12:30</div><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-text">ローテーション</div></div>
+    <div class="tl-item"><div class="tl-left"><div class="tl-time">13:00</div><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-text">フリータイム</div></div>
+    <div class="tl-item"><div class="tl-left"><div class="tl-time">13:20</div><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-text">解散　結果は後日 個別にお知らせ</div></div>
+  </div>
+</section>
+
+<!-- 波（薄緑→白） -->
+<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:#F0FBF4">
+  <path d="M0,28 C200,56 400,0 600,28 C800,56 1000,0 1200,28 L1200,56 L0,56 Z" fill="white"/>
+</svg>
+
+<!-- ===== 安心の5つの約束 ===== -->
+<section class="section">
+  <h2 class="sec-title">
+    <span class="slash">＼</span>
+    安心の5つの約束
+    <span class="slash">//</span>
+  </h2>
+
+  <div class="promises">
+    <div class="promise"><div class="prom-check">✓</div><p class="prom-text">連絡先交換は主催者経由だから安心</p></div>
+    <div class="promise"><div class="prom-check">✓</div><p class="prom-text">婚活の悩みを仲人に聞けるチャンスあり</p></div>
+    <div class="promise"><div class="prom-check">✓</div><p class="prom-text">少人数制で全員と話せます</p></div>
+    <div class="promise"><div class="prom-check">✓</div><p class="prom-text">ゲームを通して婚活に必要な<br>聞き方や与え方 考え方が身につきます</p></div>
+    <div class="promise"><div class="prom-check">✓</div><p class="prom-text">AIが当日の気づきをまとめて<br>あなたの婚活最適化の次の一歩を提案します</p></div>
+  </div>
+</section>
+
+<!-- 波（白→クリーム） -->
+<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:white">
+  <path d="M0,28 C200,0 400,56 600,28 C800,0 1000,56 1200,28 L1200,56 L0,56 Z" fill="#FFFBF0"/>
+</svg>
+
+<!-- ===== 参加費 + 申込の流れ ===== -->
+<section class="section-cream">
+  <div class="fee-flow-wrap">
+    <div class="fee-card">
+      <div class="fee-card-title">参加費と含まれるもの</div>
+      <div class="fee-price">
+        <span>男性 5,500円</span>
+        <span>女性 3,300円</span>
+      </div>
+      <div class="fee-note">
+        食材・機材込み<br>
+        350mlアルコール1本＋2Lお茶まで参加費に含みます<br>
+        それ以上は自己負担です
+      </div>
+    </div>
+    <div class="flow-card">
+      <div class="flow-card-title">申込の流れ</div>
+      <div class="flows">
+        <div class="flow"><div class="flow-num">1</div><div class="flow-text">申込ページで仮申し込み</div></div>
+        <div class="flow"><div class="flow-num">2</div><div class="flow-text">LINEで本申し込み</div></div>
+        <div class="flow"><div class="flow-num">3</div><div class="flow-text">支払い完了で参加確定</div></div>
+        <div class="flow"><div class="flow-num">4</div><div class="flow-text">満席の場合は次回に優先案内</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 波（クリーム→緑） -->
+<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:#FFFBF0">
+  <path d="M0,28 C200,0 400,56 600,28 C800,0 1000,56 1200,28 L1200,56 L0,56 Z" fill="#2D8A3E"/>
+</svg>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="final-cta">
+  <p class="cta-title">
+    30歳から35歳限定<br>
+    男女各5名だけ！
+  </p>
+  <div class="seats">
+    <!-- 残席は手動で編集してください -->
+    <div class="seat">男性 残り <strong>5</strong> 席</div>
+    <div class="seat">女性 残り <strong>5</strong> 席</div>
+  </div>
+  <!-- LINEボタン：href の YOUR_LINE_URL_HERE を差し替えてください -->
+  <a href="YOUR_LINE_URL_HERE" class="btn-line"
+     style="max-width:320px;margin:0 auto;display:block;position:relative;"
+     target="_blank">
+    LINEで申し込む
+  </a>
+</section>
+
+<!-- 波（緑→白） -->
+<svg class="wave" viewBox="0 0 1200 56" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:#2D8A3E">
+  <path d="M0,28 C200,56 400,0 600,28 C800,56 1000,0 1200,28 L1200,56 L0,56 Z" fill="white"/>
+</svg>
+
+<!-- ===== FORM ===== -->
+<section class="form-sec">
+  <h2 class="sec-title" style="margin-bottom:20px">
+    <span class="slash">＼</span>
+    仮申し込みフォーム
+    <span class="slash">//</span>
+  </h2>
+
+  <div class="form-box">
+    <p class="form-heading">まずここから仮申し込み！</p>
+
+    <div id="form-area">
+      <form id="apply-form" onsubmit="handleSubmit(event)" novalidate>
+        <div class="fg">
+          <label class="flabel">お名前<span class="req">*</span></label>
+          <input class="finput" type="text" id="inp-name" placeholder="山田 花子" required autocomplete="name">
+        </div>
+        <div class="fg">
+          <label class="flabel">年齢<span class="req">*</span></label>
+          <input class="finput" type="number" id="inp-age" placeholder="30" min="30" max="35" required>
+        </div>
+        <div class="fg">
+          <label class="flabel">性別<span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="gender" value="male" required>男性</label>
+            <label class="radio-opt"><input type="radio" name="gender" value="female">女性</label>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="check-opt">
+            <input type="checkbox" id="inp-single" required>
+            私は独身です
+          </label>
+        </div>
+        <button type="submit" class="btn-submit">仮申し込みする</button>
+      </form>
+    </div>
+
+    <div class="form-done" id="form-done">
+      <p>
+        仮申し込みを受け付けました！<br>
+        続きはLINEで本申し込みをしてください
+      </p>
+      <!-- LINEボタン：href の YOUR_LINE_URL_HERE を差し替えてください -->
+      <a href="YOUR_LINE_URL_HERE" class="btn-line" target="_blank">
+        LINEで本申し込みをする
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  主催　結婚相談所 mariage.isis<br><br>
+  当日の連絡先交換は禁止です<br>
+  ストーカー行為・付きまとい防止のため<br>
+  マッチング結果は主催者から個別に連絡します
+</footer>
+
+<script>
+function handleSubmit(e) {
+  e.preventDefault();
+  const name   = document.getElementById('inp-name').value.trim();
+  const age    = parseInt(document.getElementById('inp-age').value, 10);
+  const gender = document.querySelector('input[name="gender"]:checked');
+  const single = document.getElementById('inp-single').checked;
+
+  if (!name)                      { alert('お名前を入力してください'); return; }
+  if (!age || age < 30 || age > 35) { alert('参加対象は30〜35歳です'); return; }
+  if (!gender)                    { alert('性別を選択してください'); return; }
+  if (!single)                    { alert('「私は独身です」にチェックをお願いします'); return; }
+
+  if (typeof fbq !== 'undefined') { fbq('track', 'Lead'); }
+
+  document.getElementById('form-area').style.display = 'none';
+  const done = document.getElementById('form-done');
+  done.classList.add('show');
+  done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.btn-line').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (typeof fbq !== 'undefined') {
+        fbq('trackCustom', 'LINE_Click');
+        fbq('track', 'Lead');
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>
