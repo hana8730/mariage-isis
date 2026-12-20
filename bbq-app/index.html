@@ -212,11 +212,101 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
 .score-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
 .score-val{font-weight:700;color:var(--green)}
 .emoji-bg{text-align:center;font-size:48px;margin:12px 0}
+
+/* ===== HOME PARTICLES ===== */
+#home-particles{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
+#home-particles.active{display:block}
+
+/* 太陽光 */
+.sun-glow{
+  position:absolute;top:-8%;left:50%;transform:translateX(-50%);
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,235,120,.72) 0%,rgba(255,200,60,.35) 38%,rgba(255,180,40,.12) 65%,transparent 80%);
+  animation:sunPulse 5s ease-in-out infinite;
+}
+@keyframes sunPulse{
+  0%,100%{opacity:.6;transform:translateX(-50%) scale(1) rotate(0deg)}
+  50%{opacity:.82;transform:translateX(-50%) scale(1.1) rotate(180deg)}
+}
+/* 光線 */
+.sun-rays{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:400px;height:400px;
+  background:conic-gradient(from 0deg,transparent 0deg,rgba(255,230,80,.08) 8deg,transparent 16deg,rgba(255,230,80,.06) 28deg,transparent 36deg,rgba(255,230,80,.07) 50deg,transparent 60deg,rgba(255,230,80,.05) 72deg,transparent 80deg,rgba(255,230,80,.08) 100deg,transparent 112deg,rgba(255,230,80,.06) 130deg,transparent 145deg,rgba(255,230,80,.07) 160deg,transparent 175deg,rgba(255,230,80,.05) 190deg,transparent 205deg,rgba(255,230,80,.07) 220deg,transparent 235deg,rgba(255,230,80,.06) 250deg,transparent 270deg,rgba(255,230,80,.08) 285deg,transparent 300deg,rgba(255,230,80,.05) 315deg,transparent 330deg,rgba(255,230,80,.07) 345deg,transparent 360deg);
+  animation:raysRotate 24s linear infinite;
+  border-radius:50%;
+}
+@keyframes raysRotate{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+
+/* 蝶々 */
+.butterfly-wrap{
+  position:absolute;width:90px;height:70px;
+  animation:bfPath 22s ease-in-out infinite;
+}
+@keyframes bfPath{
+  0%  {left:8%;top:28%;transform:scaleX(1)}
+  18% {left:62%;top:16%;transform:scaleX(1)}
+  22% {left:66%;top:16%;transform:scaleX(-1)}
+  40% {left:14%;top:38%;transform:scaleX(-1)}
+  44% {left:10%;top:38%;transform:scaleX(1)}
+  62% {left:70%;top:22%;transform:scaleX(1)}
+  66% {left:74%;top:22%;transform:scaleX(-1)}
+  84% {left:12%;top:30%;transform:scaleX(-1)}
+  88% {left:8%;top:30%;transform:scaleX(1)}
+  100%{left:8%;top:28%;transform:scaleX(1)}
+}
+.bf-wing-l,.bf-wing-r{
+  position:absolute;top:8px;
+  animation:wingFlap .48s ease-in-out infinite alternate;
+}
+.bf-wing-l{right:50%;transform-origin:right center}
+.bf-wing-r{left:50%;transform-origin:left center;animation-direction:alternate-reverse}
+@keyframes wingFlap{
+  0%{transform:scaleY(1) skewX(-6deg)}
+  100%{transform:scaleY(.15) skewX(4deg)}
+}
+.bf-body{position:absolute;left:50%;top:4px;transform:translateX(-50%)}
+
+/* 花びら・葉 共通落下 */
+.petal,.leaf-g,.leaf-y{
+  position:absolute;top:-50px;
+  animation:petalDrop linear infinite;
+  will-change:transform,opacity;
+}
+@keyframes petalDrop{
+  0%  {transform:translateY(0) rotate(0deg) translateX(0);opacity:.9}
+  50% {transform:translateY(50vh) rotate(180deg) translateX(var(--sway));opacity:.8}
+  100%{transform:translateY(108vh) rotate(360deg) translateX(0);opacity:.2}
+}
+
+/* reduced-motion */
+@media(prefers-reduced-motion:reduce){
+  .sun-glow,.sun-rays,.butterfly-wrap,.bf-wing-l,.bf-wing-r,.petal,.leaf-g,.leaf-y{animation:none!important;display:none!important}
+}
+/* home content を粒子より前面に */
+.home-wrap{z-index:10;position:relative}
+.home-top{z-index:11!important}
+.home-scroll{z-index:11!important}
+.home-fixed-bottom{z-index:12!important}
 </style>
 </head>
 <body>
 <div id="app">
 <div class="toast" id="toast"></div>
+<!-- ===== HOME PARTICLES LAYER ===== -->
+<div id="home-particles">
+  <!-- 太陽光 -->
+  <div class="sun-rays"></div>
+  <div class="sun-glow"></div>
+  <!-- 蝶々 (SVG) -->
+  <div class="butterfly-wrap" id="bf-wrap">
+    <svg class="bf-wing-l" viewBox="0 0 50 55" width="44"><defs><radialGradient id="bfL"><stop offset="0%" stop-color="#a78bfa"/><stop offset="40%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient></defs><ellipse cx="28" cy="28" rx="26" ry="20" fill="url(#bfL)" opacity=".9"/><ellipse cx="24" cy="44" rx="18" ry="12" fill="#3730a3" opacity=".82"/><circle cx="30" cy="20" r="4" fill="rgba(167,139,250,.5)"/></svg>
+    <svg class="bf-wing-r" viewBox="0 0 50 55" width="44"><defs><radialGradient id="bfR"><stop offset="0%" stop-color="#a78bfa"/><stop offset="40%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient></defs><ellipse cx="22" cy="28" rx="26" ry="20" fill="url(#bfR)" opacity=".9"/><ellipse cx="26" cy="44" rx="18" ry="12" fill="#3730a3" opacity=".82"/><circle cx="20" cy="20" r="4" fill="rgba(167,139,250,.5)"/></svg>
+    <svg class="bf-body" viewBox="0 0 12 42" width="10"><ellipse cx="6" cy="21" rx="4" ry="19" fill="#1e1b4b"/><circle cx="6" cy="4" r="4" fill="#312e81"/></svg>
+  </div>
+  <!-- 花びら・葉コンテナ（JSで生成） -->
+  <div id="particle-container"></div>
+</div>
 
 <!-- ===== WELCOME ===== -->
 <section class="screen active" id="s-welcome">
@@ -701,6 +791,9 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el = document.getElementById(id);
   if(el){el.classList.add('active');el.scrollTop=0;}
+  // ホーム画面パーティクル表示制御
+  const pp=document.getElementById('home-particles');
+  if(pp){pp.classList.toggle('active', id==='s-home');}
 }
 function toast(msg,ms=2000){
   const t=document.getElementById('toast');
@@ -1468,12 +1561,85 @@ function removePhoto(i){
 }
 
 // ============================================================
+// HOME PARTICLES
+// ============================================================
+let _particlesInited=false;
+// 季節モード: 'spring'（桜+緑）/ 'autumn'（黄+緑）
+let SEASON='spring';
+
+function initHomeParticles(){
+  if(_particlesInited)return;
+  _particlesInited=true;
+  _spawnParticles();
+}
+function setSeasonMode(s){
+  SEASON=s;
+  _particlesInited=false;
+  document.getElementById('particle-container').innerHTML='';
+  _spawnParticles();
+  _particlesInited=true;
+}
+
+// 花びら・葉SVGテンプレ
+const SVG_SAKURA=[
+  `<svg viewBox="0 0 24 24"><path d="M12 2C9 2 6 5 6 8c0 2 1.5 4 6 6-4.5 2-6 4-6 6s3 2 6 2 6-3.5 6-6c0-2-1.5-4-6-6 4.5-2 6-4 6-6s-3-2-6-2z" fill="rgba(255,182,193,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="8" ry="5" fill="rgba(255,160,180,ALPHA)" transform="rotate(30 10 10)"/></svg>`,
+  `<svg viewBox="0 0 22 22"><path d="M11 1Q14 8 20 10Q14 12 11 20Q8 12 2 10Q8 8 11 1Z" fill="rgba(255,192,203,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="rgba(255,170,190,ALPHA)"/><circle cx="9" cy="9" r="3" fill="rgba(255,220,230,ALPHA)"/></svg>`,
+];
+const SVG_LEAF_G=[
+  `<svg viewBox="0 0 20 24"><path d="M10 2C6 2 2 6 2 12c0 4 3 8 8 10 5-2 8-6 8-10C18 6 14 2 10 2Z" fill="rgba(80,180,80,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 22 20"><path d="M2 10Q10 2 20 10Q10 18 2 10Z" fill="rgba(60,160,60,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 18 22"><path d="M9 1C5 5 2 10 2 14c0 4 3 7 7 7s7-3 7-7c0-4-3-9-7-13Z" fill="rgba(100,200,80,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 20 20"><path d="M10 1Q18 10 10 19Q2 10 10 1Z" fill="rgba(70,170,70,ALPHA)"/></svg>`,
+];
+const SVG_LEAF_Y=[
+  `<svg viewBox="0 0 20 24"><path d="M10 2C6 2 2 6 2 12c0 4 3 8 8 10 5-2 8-6 8-10C18 6 14 2 10 2Z" fill="rgba(220,180,30,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 22 20"><path d="M2 10Q10 2 20 10Q10 18 2 10Z" fill="rgba(200,160,20,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 18 22"><path d="M9 1C5 5 2 10 2 14c0 4 3 7 7 7s7-3 7-7c0-4-3-9-7-13Z" fill="rgba(240,190,30,ALPHA)"/></svg>`,
+  `<svg viewBox="0 0 20 20"><path d="M10 1Q18 10 10 19Q2 10 10 1Z" fill="rgba(210,170,25,ALPHA)"/></svg>`,
+];
+function rndBetween(a,b){return a+Math.random()*(b-a);}
+function makeSVGEl(templates,alpha){
+  const t=templates[Math.floor(Math.random()*templates.length)];
+  return t.replace(/ALPHA/g,alpha.toFixed(2));
+}
+function _spawnParticles(){
+  const container=document.getElementById('particle-container');
+  if(!container)return;
+  const isSp=SEASON==='spring';
+  const sakuraCount=isSp?16:0;
+  const greenCount=isSp?8:9;
+  const yellowCount=isSp?0:14;
+
+  const specs=[
+    ...Array.from({length:sakuraCount},()=>({cls:'petal',svgs:SVG_SAKURA,alpha:.85,minSize:14,maxSize:22})),
+    ...Array.from({length:greenCount},()=>({cls:'leaf-g',svgs:SVG_LEAF_G,alpha:.8,minSize:12,maxSize:20})),
+    ...Array.from({length:yellowCount},()=>({cls:'leaf-y',svgs:SVG_LEAF_Y,alpha:.85,minSize:12,maxSize:20})),
+  ];
+  specs.forEach(sp=>{
+    const div=document.createElement('div');
+    div.className=sp.cls;
+    const size=rndBetween(sp.minSize,sp.maxSize);
+    const left=rndBetween(0,96);
+    const dur=rndBetween(7,14);
+    const delay=-rndBetween(0,dur); // 最初から降らせる
+    const sway=rndBetween(-40,40);
+    div.style.cssText=`left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px`;
+    div.innerHTML=makeSVGEl(sp.svgs,rndBetween(.6,sp.alpha));
+    container.appendChild(div);
+  });
+}
+
+// ============================================================
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded',()=>{
   // 同意文
   initRegister();
   updateTimeSummary();
+  // パーティクル初期化
+  initHomeParticles();
   // 保存データがあればホームへ
   if(loadState()&&S.user&&S.selectedFace!==null){
     initHome();
