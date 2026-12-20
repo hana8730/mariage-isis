@@ -1297,7 +1297,7 @@ function initChat(){
     opener=`${nick}さん、今日お疲れ様でした！\n「${a.q1}」みたいな人に出会えた感じした？`;
   }
   addBubble('them', opener);
-  renderChatChoices(CONFIG.postChatPatterns.map(p=>p.trigger));
+  // 最初はボタンなし。会話の流れで必要な時だけ表示する
   showScreen('s-chat');
 }
 // キーワード以外の自由入力でチャットを開く
@@ -1384,25 +1384,50 @@ function _personalContext(){
 }
 
 function chatFreeReply(text){
-  // 悩み・困りごとキーワード検知
+  document.getElementById('chat-choices-area').innerHTML=''; // ボタンは毎回リセット
+
+  // --- 意図を判定 ---
+
+  // 1. 提案・要望（〜した方がいい、〜あってほしかった、もっと〜）
+  const suggestionWords=['した方が','あった方が','もっと','してほしかった','あってほしい','増やしてほしい','長くしてほしい','短くしてほしい'];
+  if(suggestionWords.some(w=>text.includes(w))){
+    addBubble('them',rnd([
+      'そうだよね！　それ、花さんに伝えておくね',
+      'なるほど〜！　次回に活かせそうだね',
+      'そっか、確かに！　ありがとう、聞かせてくれて',
+      'それは大事なフィードバックだね　花さんに伝えておく',
+    ]));
+    setTimeout(()=>{
+      addBubble('them','他に何か気になることあった？');
+    },1000);
+    return;
+  }
+
+  // 2. ポジティブな感想
+  const positiveWords=['楽しかった','よかった','嬉しかった','ドキドキした','いい人がいた','気になる人','話せた','できた'];
+  if(positiveWords.some(w=>text.includes(w))){
+    addBubble('them',rnd([
+      'わぁ〜！　それ聞けてよかった',
+      'そうなんだ！　どんなところが良かった？',
+      'いいじゃん！　もう少し聞かせてほしいな',
+      'それは嬉しいね！　具体的にどんな感じだった？',
+    ]));
+    return;
+  }
+
+  // 3. 悩み・困りごと
   const troubleWords=[
     '出会いがない','会えない','自信がない','うまくいかない','うまく話せない',
     '困っている','困ってる','悩んでいる','悩んでる','どうすれば','どうしたら',
-    'アドバイス','相談','続かない','告白できない','マッチングしない',
-    'いい人いない','なかなか','進まない','モテない','何から','わからない',
-    '不安','怖い','緊張','しんどい','つらい','疲れた',
+    'アドバイス','続かない','マッチングしない','いい人いない','進まない',
+    'モテない','わからない','不安','怖い','しんどい','つらい',
   ];
-  const isTrouble=troubleWords.some(w=>text.includes(w));
-
-  if(isTrouble){
-    // まず労う
+  if(troubleWords.some(w=>text.includes(w))){
     addBubble('them', rnd(EMPATHY_LINES));
     setTimeout(()=>{
-      // 個人データがあれば添える
       const ctx=_personalContext();
       if(ctx.length>0){
-        const ref=rnd(ctx);
-        addBubble('them',`そういえば、${ref}\nそのあたり、今日どうだった？`);
+        addBubble('them',`そういえば、${rnd(ctx)}\nそのあたり、今日どうだった？`);
         setTimeout(()=>_showConsultBtn(),1200);
       } else {
         addBubble('them', rnd(CONSULT_LINES));
@@ -1412,32 +1437,33 @@ function chatFreeReply(text){
     return;
   }
 
-  // ろうそく・BBQキーワードへの個人反応
-  const personalKeywords={
-    'ろうそく':`ろうそく作りのとき、${_personalContext()[0]||'どんなことを感じた？'}`,
-    '自己紹介':'さっきの自己紹介、どうだった？\n楽しかったこと、困ったこと、どっちも聞かせて',
-    'アウサタス':'アウサタス、実際に使えた？\nどのワードが一番使いやすかった？',
-    'BBQ':'今日一日振り返ってみてどうだった？\n一番印象に残ったことを聞かせて',
+  // 4. 場面キーワードへの個人反応
+  const sceneMap={
+    'ろうそく': ()=>{
+      const ctx=_personalContext().find(l=>l.includes('ろうそく'))||'どんなことを感じた？';
+      addBubble('them',`ろうそく作り、どうだった？\n${ctx}`);
+    },
+    '自己紹介': ()=>addBubble('them','自己紹介、どうだった？\n楽しかったこと、困ったこと、どっちも聞かせて'),
+    'アウサタス': ()=>addBubble('them','アウサタス、実際に使えた？\nどのワードが一番しっくりきた？'),
+    'フリータイム': ()=>addBubble('them','フリータイム、どうだった？\n気になる人と話せた？'),
   };
-  const matchedKey=Object.keys(personalKeywords).find(k=>text.includes(k));
-  if(matchedKey){
-    addBubble('them',personalKeywords[matchedKey]);
-    return;
-  }
+  const matchedScene=Object.keys(sceneMap).find(k=>text.includes(k));
+  if(matchedScene){ sceneMap[matchedScene](); return; }
 
-  // パターンマッチを試みる
+  // 5. パターンマッチ（postChatPatterns）
   const p=CONFIG.postChatPatterns.find(x=>text.includes(x.trigger)||x.trigger.includes(text));
   if(p){
     S.activeChatPattern=p;
     addBubble('them',p.userLine);
-    renderChatChoices(Object.keys(p.responses));
-  } else {
-    addBubble('them', rnd(EMPATHY_LINES));
-    setTimeout(()=>{
-      addBubble('them','他にも何か気になること、ある？');
-      renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger));
-    },900);
+    renderChatChoices(Object.keys(p.responses)); // 選択肢がある時だけボタン表示
+    return;
   }
+
+  // 6. どれにも当てはまらない → 受け止めて続きを促す（ボタンなし）
+  addBubble('them', rnd(EMPATHY_LINES));
+  setTimeout(()=>{
+    addBubble('them','もう少し話してくれると嬉しいな');
+  },900);
 }
 
 function _showConsultBtn(){
@@ -1451,7 +1477,7 @@ function _showConsultBtn(){
 function chatDeclineConsult(){
   document.getElementById('chat-choices-area').innerHTML='';
   addBubble('them','そっか、了解！\nまた何かあればいつでも話しかけてね 🌿');
-  setTimeout(()=>renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger)),800);
+  // ボタンは出さず自由入力を促す
 }
 function addBubble(who,text){
   const area=document.getElementById('chat-area');
@@ -1480,9 +1506,9 @@ function chatChoose(val){
         },800);
       } else {
         setTimeout(()=>{
-          addBubble('them','他に何かある？');
-          renderChatChoices(CONFIG.postChatPatterns.map(p=>p.trigger));
+          addBubble('them','他に何かある？\n自由に話しかけてね');
           S.activeChatPattern=null;
+          // ボタンは出さず、自由入力を促す
         },1000);
       }
     } else {
