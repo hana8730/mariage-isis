@@ -867,6 +867,7 @@ function goKeyword(kw){
     '食事':()=>showScreen('s-meal'),'ご飯':()=>showScreen('s-meal'),
     'フリー':()=>{initFree();showScreen('s-free');},'フリータイム':()=>{initFree();showScreen('s-free');},
     '片付け':()=>showScreen('s-cleanup'),'かたづけ':()=>showScreen('s-cleanup'),
+    '思い出':()=>showScreen('s-video'),'おもいで':()=>showScreen('s-video'),
   };
   const fn=map[val];
   if(fn){fn();}
