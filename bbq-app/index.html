@@ -1474,6 +1474,14 @@ function _processChat(text){
       } else {_askDepth('なるほど、教えてくれてありがとう。');}
       return;
     }
+    if(CS.topic==='looks_concern'){
+      const ack=text.includes('顔')||text.includes('メイク') ? '顔やメイクのことが気になってるんだね。' :
+                text.includes('ファッション')||text.includes('服装') ? '服装やファッションのことが気になってるんだね。' :
+                text.includes('写真') ? '写真の撮り方が気になってるんだね。' :
+                '見た目のことが気になってるんだね。';
+      _askDepth(ack);
+      return;
+    }
     if(CS.topic==='no_encounter'){
       if(text.includes('出会う機会')||text.includes('機会が少ない')){_botMsgs('出会う機会そのものが少ないんだね。','どんな場所や方法なら出会えそうだと思う？');}
       else if(text.includes('続かない')||text.includes('会っても')){_botMsgs('会えてもその先が続かないのか。','どのタイミングで続かなくなることが多い？');}
@@ -1495,8 +1503,12 @@ function _processChat(text){
       return;
     }
     if(CS.topic==='consult_cost'){
+      const ack=text.includes('料金') ? '料金のことが一番気になってるんだね。' :
+                text.includes('迫られ') ? '入会を迫られそうで不安なんだね。' :
+                text.includes('合うか') ? '自分に合うかどうかが気になってるんだね。' :
+                'そこが一番気になってるんだね。';
       _botMsgs(
-        `${text}が一番気になってるんだね。`,
+        ack,
         '料金や進め方は、入会前に\n公式LINEで花さんに確認できるよ\nメッセージでも電話でも大丈夫だよ',
         ['LINEでメッセージする','LINEで電話する','今はいい']
       );
@@ -1534,13 +1546,12 @@ function _processChat(text){
     return;
   }
   if(intent==='looks_concern'){
-    CS.topic='looks_concern';
-    addBubble('them',rnd(['そっか〜、見た目のことって気になるよね','わぁ〜、それ正直に話してくれてありがとう']));
+    CS.topic='looks_concern';CS.phase='drilling';
+    addBubble('them',rnd(['容姿のことって、気になるよね。正直に話してくれてありがとう','そっか〜、見た目のことって気になるよね']));
     setTimeout(()=>{
-      addBubble('them','いろいろ頑張ってるんだと思うよ\nでもね、花さんに聞いてみたら？\n美容室を経営してる人だし\n海外でも長く活躍してきたから\n見た目のことも、すごく分かると思う');
+      addBubble('them','花さんは美容師で美容室経営者だから\n髪型や写真の見せ方で\n印象がどう変わるかも見てくれるよ');
       setTimeout(()=>{
-        addBubble('them','今日のBBQで見せてた\n41歳女性のビフォー&アフターみたいに\n写真の撮り方・髪型・ファッションで\n全然変わることって、ほんとにあるんだよ');
-        setTimeout(()=>_showChoices(['もっと詳しく聞きたい','そうなんだね','今はいい']),400);
+        _botMsg('今、特に気になってるのはどのあたり？',['顔・メイクのこと','ファッション・服装','写真の撮り方']);
       },1200);
     },1200);
     return;
@@ -1578,7 +1589,7 @@ function _processChat(text){
           ['少し使えた','あまり使えなかった','覚えていない']
         );
       } else {
-        _botMsgs('そっか。','今日のどの場面で、そう感じた？',['話しかける時','自分の話をする時','相手の反応を見た時']);
+        _botMsgs('自信がないって感じてるんだね。','今日のどの場面で、そう感じた？',['話しかける時','自分の話をする時','相手の反応を見た時']);
       }
       break;
     case 'no_encounter':
