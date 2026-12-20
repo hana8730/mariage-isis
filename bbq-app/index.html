@@ -673,58 +673,35 @@ const S = {
 };
 
 // ============================================================
-// AVATARS (SVG-based original anime characters)
+// AVATARS (actual anime images)
 // ============================================================
-function makeAvatar(hairColor, eyeColor, hairstyle, skin='#FFDAB9', bodyColor='#4a90d9') {
-  const hair = {
-    short: `<path d="M25 35 Q30 10 50 12 Q70 10 75 35 Q72 20 50 18 Q28 20 25 35Z" fill="${hairColor}"/>`,
-    long:  `<path d="M22 35 Q25 8 50 10 Q75 8 78 35 Q76 50 74 70 Q70 20 50 18 Q30 20 26 70 Q24 50 22 35Z" fill="${hairColor}"/>`,
-    spiky: `<path d="M28 38 Q30 12 50 14 Q70 12 72 38 M50 14 L45 2 L50 16 M50 14 L60 4 L62 18" fill="${hairColor}" stroke="${hairColor}" stroke-width="1"/>`,
-    twin:  `<path d="M24 35 Q27 10 50 12 Q73 10 76 35 Q73 22 50 20 Q27 22 24 35Z" fill="${hairColor}"/><ellipse cx="22" cy="62" rx="8" ry="16" fill="${hairColor}"/><ellipse cx="78" cy="62" rx="8" ry="16" fill="${hairColor}"/>`,
-    bob:   `<path d="M24 42 Q25 10 50 12 Q75 10 76 42 Q73 55 50 56 Q27 55 24 42Z" fill="${hairColor}"/>`,
-    wave:  `<path d="M23 38 Q27 10 50 12 Q73 10 77 38 Q75 55 72 65 Q65 20 50 18 Q35 20 28 65 Q25 55 23 38Z" fill="${hairColor}"/>`,
-  }[hairstyle] || `<path d="M26 36 Q28 12 50 13 Q72 12 74 36 Q71 22 50 20 Q29 22 26 36Z" fill="${hairColor}"/>`;
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-<circle cx="50" cy="50" r="48" fill="#D4F1D4"/>
-<ellipse cx="50" cy="78" rx="26" ry="16" fill="${bodyColor}" opacity=".9"/>
-${hair}
-<ellipse cx="50" cy="52" rx="18" ry="22" fill="${skin}"/>
-<ellipse cx="43" cy="50" rx="5" ry="5.5" fill="white"/><ellipse cx="57" cy="50" rx="5" ry="5.5" fill="white"/>
-<circle cx="43" cy="51" r="3.2" fill="${eyeColor}"/><circle cx="57" cy="51" r="3.2" fill="${eyeColor}"/>
-<circle cx="43" cy="51" r="1.8" fill="#111"/><circle cx="57" cy="51" r="1.8" fill="#111"/>
-<circle cx="44.5" cy="49.5" r="1" fill="white"/><circle cx="58.5" cy="49.5" r="1" fill="white"/>
-<path d="M39 44 Q43 42.5 47 44" stroke="${hairColor}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-<path d="M53 44 Q57 42.5 61 44" stroke="${hairColor}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-<circle cx="50" cy="58" r="1.2" fill="${skin}" stroke="#FFB3BA" stroke-width=".8"/>
-<path d="M46 63 Q50 66.5 54 63" stroke="#E91E63" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-<ellipse cx="38.5" cy="58.5" rx="4.5" ry="2.5" fill="#FFB3BA" opacity=".5"/>
-<ellipse cx="61.5" cy="58.5" rx="4.5" ry="2.5" fill="#FFB3BA" opacity=".5"/>
-</svg>`;
+function makeAvatarImg(src) {
+  return `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
 }
 
 const FACES_M = [
-  {svg: makeAvatar('#1A1A2E','#2196F3','short','#FFDAB9','#1565C0'), label:'けんた'},
-  {svg: makeAvatar('#8B4513','#4CAF50','spiky','#F5CBA7','#2E7D32'), label:'たくや'},
-  {svg: makeAvatar('#DAA520','#795548','short','#FFDAB9','#4527A0'), label:'こうへい'},
-  {svg: makeAvatar('#708090','#607D8B','short','#DEB887','#37474F'), label:'まさき'},
-  {svg: makeAvatar('#8B0000','#FF5722','spiky','#FFDAB9','#B71C1C'), label:'りょう'},
-  {svg: makeAvatar('#000080','#9C27B0','short','#F5CBA7','#1A237E'), label:'だいき'},
-  {svg: makeAvatar('#A0522D','#009688','wave','#FFDAB9','#00695C'), label:'ゆうき'},
-  {svg: makeAvatar('#F5F5F5','#3F51B5','short','#FAEBD7','#283593'), label:'しょうた'},
-  {svg: makeAvatar('#2F4F4F','#E91E63','short','#F5CBA7','#880E4F'), label:'かずき'},
-  {svg: makeAvatar('#FF8C00','#009688','spiky','#FFDAB9','#006064'), label:'なおき'},
+  {img:'avatars/m01.png', label:'M01'},
+  {img:'avatars/m02.png', label:'M02'},
+  {img:'avatars/m03.png', label:'M03'},
+  {img:'avatars/m04.png', label:'M04'},
+  {img:'avatars/m05.png', label:'M05'},
+  {img:'avatars/m06.png', label:'M06'},
+  {img:'avatars/m07.png', label:'M07'},
+  {img:'avatars/m08.png', label:'M08'},
+  {img:'avatars/m09.png', label:'M09'},
+  {img:'avatars/m10.png', label:'M10'},
 ];
 const FACES_F = [
-  {svg: makeAvatar('#1A1A2E','#E91E63','long','#FFDAB9','#C2185B'), label:'さくら'},
-  {svg: makeAvatar('#FF69B4','#9C27B0','twin','#FAEBD7','#6A1B9A'), label:'ももか'},
-  {svg: makeAvatar('#8B4513','#4CAF50','wave','#F5CBA7','#2E7D32'), label:'あやか'},
-  {svg: makeAvatar('#FFD700','#2196F3','long','#FFDAB9','#1565C0'), label:'はるか'},
-  {svg: makeAvatar('#DC143C','#388E3C','bob','#FFDAB9','#1B5E20'), label:'みずき'},
-  {svg: makeAvatar('#C0C0C0','#FF5722','long','#FAEBD7','#BF360C'), label:'ゆいな'},
-  {svg: makeAvatar('#2E8B57','#F44336','bob','#FFDAB9','#B71C1C'), label:'りな'},
-  {svg: makeAvatar('#D2B48C','#7B1FA2','wave','#FFDAB9','#4A148C'), label:'なな'},
-  {svg: makeAvatar('#9400D3','#00BCD4','long','#FAEBD7','#006064'), label:'ちひろ'},
-  {svg: makeAvatar('#FF6347','#4CAF50','twin','#FFDAB9','#1B5E20'), label:'まい'},
+  {img:'avatars/f01.png', label:'F01'},
+  {img:'avatars/f02.png', label:'F02'},
+  {img:'avatars/f03.png', label:'F03'},
+  {img:'avatars/f04.png', label:'F04'},
+  {img:'avatars/f05.png', label:'F05'},
+  {img:'avatars/f06.png', label:'F06'},
+  {img:'avatars/f07.png', label:'F07'},
+  {img:'avatars/f08.png', label:'F08'},
+  {img:'avatars/f09.png', label:'F09'},
+  {img:'avatars/f10.png', label:'F10'},
 ];
 
 // ============================================================
@@ -785,7 +762,7 @@ function saveParticipant(u){
 function avatarSVG(p){
   const faces=p.gender==='female'?FACES_F:FACES_M;
   const idx=Math.min(p.face||0,faces.length-1);
-  return faces[idx].svg;
+  return `<img src="${faces[idx].img}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
 }
 
 // ============================================================
@@ -870,7 +847,7 @@ function buildPCard(){
 function initFaceGrid(){
   const faces=S.user.gender==='female'?FACES_F:FACES_M;
   const grid=document.getElementById('face-grid');
-  grid.innerHTML=faces.map((f,i)=>`<div class="av-item${S.selectedFace===i?' sel':''}" onclick="selectFace(${i},this)">${f.svg}<span>${f.label}</span></div>`).join('');
+  grid.innerHTML=faces.map((f,i)=>`<div class="av-item${S.selectedFace===i?' sel':''}" onclick="selectFace(${i},this)"><img src="${f.img}" style="width:100%;height:100%;object-fit:cover;border-radius:12px"><span>${f.label}</span></div>`).join('');
 }
 function selectFace(i,el){
   S.selectedFace=i;
@@ -893,7 +870,7 @@ function initHome(){
   const faces=S.user.gender==='female'?FACES_F:FACES_M;
   const idx=Math.min(S.user.face||0,faces.length-1);
   document.getElementById('home-nick').textContent=S.user.nick+'さん';
-  document.getElementById('home-avatar').innerHTML=faces[idx].svg;
+  document.getElementById('home-avatar').innerHTML=`<img src="${faces[idx].img}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
 }
 
 // ============================================================
