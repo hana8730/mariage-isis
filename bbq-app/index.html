@@ -1290,11 +1290,11 @@ function initChat(){
   // 登録時の回答を使って最初の一言を個人化
   const a=S.answers||{};
   const nick=S.user?.nick||'あなた';
-  let opener='今日はお疲れ様でした！\n婚活BBQ、どうだった？';
+  let opener='お疲れ様でした！\n続きのお話を聞かせてほしいな';
   if(a.q2&&a.q2.length>2){
-    opener=`${nick}さん、今日お疲れ様でした！\n登録のとき「${a.q2}」で困ってるって書いてたけど\n今日の婚活、どうだった？`;
+    opener=`${nick}さん、お疲れ様でした！\n登録のとき「${a.q2}」で困ってるって書いてたね\n続きのお話を聞かせてほしいな`;
   } else if(a.q1&&a.q1.length>2){
-    opener=`${nick}さん、今日お疲れ様でした！\n「${a.q1}」みたいな人に出会えた感じした？`;
+    opener=`${nick}さん、お疲れ様でした！\n「${a.q1}」みたいな人との出会い、いかがでしたか？\n続きのお話を聞かせてほしいな`;
   }
   addBubble('them', opener);
   // 最初はボタンなし。会話の流れで必要な時だけ表示する
@@ -1492,7 +1492,7 @@ function chatFreeReply(text){
     setTimeout(()=>{
       const ctx=_personalContext();
       if(ctx.length>0){
-        addBubble('them',`そういえば、${rnd(ctx)}\nそのあたり、今日どうだった？`);
+        addBubble('them',`そういえば、${rnd(ctx)}\nそのあたり、続きのお話を聞かせてほしいな`);
         setTimeout(()=>_showConsultBtn(),1200);
       } else {
         addBubble('them', rnd(CONSULT_LINES));
