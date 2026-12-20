@@ -1282,281 +1282,293 @@ function initVideo(){
 // ============================================================
 // POST-EVENT CHAT
 // ============================================================
-function initChat(){
-  const area=document.getElementById('chat-area');
-  area.innerHTML='';
-  S.chatIdx=0;
-  S.activeChatPattern=null;
-  // 登録時の回答を使って最初の一言を個人化
-  const a=S.answers||{};
-  const nick=S.user?.nick||'あなた';
-  let opener='お疲れ様でした！\n続きのお話を聞かせてほしいな';
-  if(a.q2&&a.q2.length>2){
-    opener=`${nick}さん、お疲れ様でした！\n登録のとき「${a.q2}」で困ってるって書いてたね\n続きのお話を聞かせてほしいな`;
-  } else if(a.q1&&a.q1.length>2){
-    opener=`${nick}さん、お疲れ様でした！\n「${a.q1}」みたいな人との出会い、いかがでしたか？\n続きのお話を聞かせてほしいな`;
-  }
-  addBubble('them', opener);
-  // 最初はボタンなし。会話の流れで必要な時だけ表示する
-  showScreen('s-chat');
+// ============================================================
+// CHAT - 状態管理型会話システム
+// ============================================================
+let CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,askedAbout:[],consultOffered:false,consultDeclined:false};
+function _resetCS(){CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,askedAbout:[],consultOffered:false,consultDeclined:false};}
+
+function _intent(text){
+  const t=text;
+  if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間'].some(w=>t.includes(w))) return 'positive';
+  if(['フリータイム','もっと話したかった','時間が短','もっと時間','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
+  if(['緊張','話せなかった','言葉が出','あがっ','あがり','うまく話せ','しゃべれな'].some(w=>t.includes(w))) return 'nervous';
+  if(['伝えられなかった','伝えたかった','言えなかった','思いを','気持ちを伝','あまりできなかった','伝わらなかった'].some(w=>t.includes(w))) return 'convey';
+  if(['自信がない','自信ない','自信がなくて','自分に自信','どうせ私','どうせ自分'].some(w=>t.includes(w))) return 'confidence';
+  if(['出会いがない','いい人がいない','いい出会い','続かない','選ばれない','マッチングしない','モテない'].some(w=>t.includes(w))) return 'no_encounter';
+  if(['気になる人','いい人がいた','また話したい','また会いたい','マッチングが気になる'].some(w=>t.includes(w))) return 'interested';
+  if(['今悩んでいる','今、悩','今悩んでる','悩んでいる','悩んでる','困っている','困ってる','相談したい','助けて'].some(w=>t.includes(w))) return 'troubled';
+  if(['そこまで悩んでいない','悩んでいない','悩んでない','そこまでじゃない','特に悩んでない'].some(w=>t.includes(w))) return 'not_troubled';
+  if(['なんとかできそう','自分でなんとか','大丈夫そう','なんとかなる'].some(w=>t.includes(w))) return 'can_manage';
+  if(['今はいい','今はいいです','大丈夫です','必要ない','いらない','遠慮します'].some(w=>t.includes(w))) return 'decline';
+  if(['年齢','歳','もう遅い','遅すぎ','アラフォー','年取った','年齢的に'].some(w=>t.includes(w))) return 'age_concern';
+  if(['顔','容姿','見た目','ルックス','かわいくない','イケメン','外見','写真うつり','顔に自信'].some(w=>t.includes(w))) return 'looks_concern';
+  if(['年収','収入','給料','稼ぎ','経済的','生活できる','お金'].some(w=>t.includes(w))) return 'money_concern';
+  return 'unknown';
 }
-// キーワード以外の自由入力でチャットを開く
-function openChatWith(firstMsg){
-  const area=document.getElementById('chat-area');
-  area.innerHTML='';
-  S.chatIdx=0;
-  S.activeChatPattern=null;
-  addBubble('them','花さんBotだよ！\nなんでも話しかけてね 🌿');
-  showScreen('s-chat');
-  // 入力した言葉をそのまま最初のメッセージとして送信
+
+function _botMsg(msg,choices=[],delay=400){
+  addBubble('them',msg);CS.exchanges++;
+  if(choices.length) setTimeout(()=>_showChoices(choices),delay);
+}
+function _botMsgs(msg1,msg2,choices=[],gap=900){
+  addBubble('them',msg1);CS.exchanges++;
+  setTimeout(()=>{addBubble('them',msg2);if(choices.length)setTimeout(()=>_showChoices(choices),400);},gap);
+}
+function _showChoices(choices){
+  document.getElementById('chat-choices-area').innerHTML='';
+  if(choices&&choices.length) renderChatChoices(choices);
+}
+function _offerConsult(){
+  if(CS.consultOffered||CS.consultDeclined)return;
+  CS.consultOffered=true;CS.phase='consult';
+  addBubble('them','そっか。その感じ、一人で抱えなくてもいいと思う。');
   setTimeout(()=>{
-    addBubble('me', firstMsg);
-    setTimeout(()=>chatFreeReply(firstMsg), 600);
-  }, 400);
+    addBubble('them','花さんに相談してみたら？\n無料でできるらしいよ。\n今日の話も含めて聞いてくれると思う');
+    setTimeout(()=>_showChoices(['花さんに相談してみたい','もう少し話したい','今はいい']),400);
+  },900);
 }
-// 労いフレーズ15種
+function _askDepth(context){
+  if(CS.askedAbout.includes('depth'))return;
+  CS.askedAbout.push('depth');CS.phase='depth';
+  if(context)addBubble('them',context);
+  setTimeout(()=>{
+    addBubble('them','今その悩み、どれくらいの感じ？');
+    setTimeout(()=>_showChoices(['今、悩んでいる','そこまで悩んでいない','そのうち何とかできそう']),400);
+  },context?900:0);
+}
+
 const EMPATHY_LINES=[
-  'わぁ〜それ、ちゃんと向き合ってるんだね',
-  'わぁ〜、それって結構エネルギーいるよね',
   'わぁ〜、話してくれてありがとう',
-  'それって、〇〇ってこと？\nつまり、自分のどこかが伝わってない感じ？',
+  'わぁ〜それ、ちゃんと向き合ってるんだね',
   'それって、ずっと気になってたやつ？',
-  'そうだよね〜、婚活ってそこが一番しんどいよね',
   'そうだよね〜、ひとりで抱えてたの？',
   'うわ、それ正直に話してくれてよかった',
-  'なるほどな〜、それってさ、いつ頃から？',
+  'なるほどな〜、それっていつ頃から感じてる？',
   'えっ、それって思ってたより深いとこの話だね',
   'そっか〜、言葉にするだけでもすごいと思う',
   'それ、すごくリアルな悩みだよ\nみんな口にしないだけで、同じこと感じてること多い',
   'うん、うん。それで、どうしたいと思ってる？',
-  'それってさ、相手がどうというより\n自分がどう動くかって話かもね',
   'へえ、そういうふうに感じてたんだ\n教えてくれてよかった',
 ];
-
-// 相談誘導フレーズ20種（押しつけない・自然な流れ）
-const CONSULT_LINES=[
-  'ちなみにさ、花さんってそういうの専門に聞いてくれる人なんだよね\n興味あったら聞いてみるのもありかも',
-  'そういえばさ、今日の仲人の花さん\nああいうこと、無料で相談できるらしいよ',
-  'もし気が向いたらだけど\n花さんってそういう話、一緒に整理してくれるタイプだよ',
-  'それ、花さんに言ったら何か変わるかもしれない\n押しつけじゃなくて、ただの提案ね',
-  'あのさ、花さんって今日のことで相談できるんだって\nもしよかったら、ちょっと話してみたら？',
-  'これって、ひとりで考えるより\n誰かに話した方が絶対早いやつだよ\n花さん、そういうの得意そうだったよね',
-  'そういえばさ、花さん婚活のプロでしょ\nこういう話、聞いてもらったら楽になりそうじゃない？',
-  '花さんのこと、今日どう思った？\nもし信頼できそうって思ったなら、相談してみる価値あると思う',
-  'なんかさ、それ聞いてて\n花さんに話したら何か変わりそうだなって思った\nどう思う？',
-  'それって、婚活の流れの中でよくある壁なんだよね\n花さんはたぶんもう何十人も見てきてるはず',
-  'うーん、それって答えが一個じゃない気がするから\n花さんみたいな人に聞くのが一番かも',
-  '花さんに聞いてみたら、って言いたいわけじゃないけど\nそういう人が近くにいるって使わないともったいないよね',
-  'ちなみにさ、無料で相談できるみたいだよ\nハードル低いし、ちょっとだけ話してみるとか',
-  'なんか今日一日でいろいろ感じたんだと思う\nそれ、花さんに話したら整理できそうじゃない？',
-  'そっか〜\nじゃあさ、花さんに「こういうこと思った」って話すだけでもいいかもよ',
-  '決断とかじゃなくていいんだよ\nただ「こんな悩みがある」って話を聞いてもらうだけで\n変わること、あるから',
-  '花さんってさ、押しつけてくる感じじゃないじゃん\nだからこそ、話しやすいと思う',
-  'これ続けて考え込むより\n一回だけ花さんに話してみるっていう選択肢、あるよ',
-  'もし気が向いたら、だけど\n相談って、決断じゃないからね\nただ話すだけでいいんだよ',
-  'なんかね、今日のあなたを見てて\nちゃんと向き合える人だと思ったから\n花さんに話したらきっといい方向になると思う',
-];
-
 function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
 
-// ユーザーの個人データを文脈に変換する
 function _personalContext(){
-  const a=S.answers||{};
-  const c=S.candleAnswers||{};
-  const b=S.bbqAnswers||{};
-  const lines=[];
-  // 登録時の5問
-  if(a.q1&&a.q1.length>2) lines.push(`「${a.q1}」みたいな人が理想って言ってたよね`);
-  if(a.q2&&a.q2.length>2) lines.push(`「${a.q2}」で困ってるって登録のとき書いてくれてたよね`);
-  if(a.q4&&a.q4.length>2) lines.push(`親から「${a.q4}」ってよく言われてたって書いてたよね`);
-  if(a.q5&&a.q5.length>2) lines.push(`「${a.q5}」みたいな結婚生活を描いてるって書いてたよね`);
-  // ろうそく振り返り
-  if(c.c1) lines.push(`ろうそくで「${c.c1}」って答えてたね`);
-  if(c.c3) lines.push(`周りの意見を受け止めるのは「${c.c3}」だったんだよね`);
-  if(c.c4) lines.push(`否定しないコミュニケーションは「${c.c4}」だったよね`);
-  if(c.c5&&c.c5.length>2) lines.push(`「${c.c5}」って書いてくれてたよね`);
-  // BBQまとめ
-  if(b.b1) lines.push(`今日の思いを伝えること「${b.b1}」だったんだよね`);
-  if(b.b2) lines.push(`アウサタス「${b.b2}」だったって書いてたよ`);
-  if(b.b6&&b.b6.length>2) lines.push(`「${b.b6}」を変えたいって書いてくれてたよ`);
-  if(b.b8) lines.push(`「${b.b8}」で悩んでるって教えてくれたね`);
+  const a=S.answers||{},c=S.candleAnswers||{},b=S.bbqAnswers||{},lines=[];
+  if(a.q1&&a.q1.length>2) lines.push({key:'q1',text:`「${a.q1}」みたいな人が理想って言ってたよね`});
+  if(a.q2&&a.q2.length>2) lines.push({key:'q2',text:`「${a.q2}」で困ってるって登録のとき書いてくれてたよね`});
+  if(a.q4&&a.q4.length>2) lines.push({key:'q4',text:`親から「${a.q4}」ってよく言われてたって書いてたよね`});
+  if(a.q5&&a.q5.length>2) lines.push({key:'q5',text:`「${a.q5}」みたいな結婚生活を描いてるって書いてたよね`});
+  if(c.c1) lines.push({key:'c1',text:`ろうそくで「${c.c1}」って答えてたね`});
+  if(c.c5&&c.c5.length>2) lines.push({key:'c5',text:`ろうそくのとき「${c.c5}」って書いてくれてたよね`});
+  if(b.b1) lines.push({key:'b1',text:`今日の思いを伝えること「${b.b1}」だったんだよね`});
+  if(b.b6&&b.b6.length>2) lines.push({key:'b6',text:`「${b.b6}」を変えたいって書いてくれてたよ`});
+  if(b.b8) lines.push({key:'b8',text:`「${b.b8}」で悩んでるって教えてくれたね`});
   return lines;
 }
 
-function chatFreeReply(text){
-  document.getElementById('chat-choices-area').innerHTML=''; // ボタンは毎回リセット
+function _processChat(text){
+  document.getElementById('chat-choices-area').innerHTML='';
+  const intent=_intent(text);
 
-  // --- 意図を判定 ---
-
-  // 1. 提案・要望（〜した方がいい、〜あってほしかった、もっと〜）
-  const suggestionWords=['した方が','あった方が','もっと','してほしかった','あってほしい','増やしてほしい','長くしてほしい','短くしてほしい'];
-  if(suggestionWords.some(w=>text.includes(w))){
-    addBubble('them',rnd([
-      'そうだよね！　それ、花さんに伝えておくね',
-      'なるほど〜！　次回に活かせそうだね',
-      'そっか、確かに！　ありがとう、聞かせてくれて',
-      'それは大事なフィードバックだね　花さんに伝えておく',
-    ]));
-    setTimeout(()=>{
-      addBubble('them','他に何か気になることあった？');
-    },1000);
+  // ---- Phase: consult ----
+  if(CS.phase==='consult'){
+    if(text.includes('相談してみたい')||text.includes('相談したい')){
+      CS.phase='done';
+      _botMsg('良かった！\n花さんに伝えておくね');
+      setTimeout(()=>{document.getElementById('chat-choices-area').innerHTML=`<a href="${CONFIG.organizer.consultationUrl}" target="_blank" style="display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px">無料相談を申し込む</a>`;},600);
+      return;
+    }
+    if(text.includes('もう少し話したい')||text.includes('もう少し')){
+      CS.phase='exploring';
+      _botMsg('もちろん！\n他に何か話したいことある？');
+      return;
+    }
+    CS.consultDeclined=true;CS.phase='done';
+    _botMsg('分かった。無理に勧めないね。\n今日はありがとう、話してくれて嬉しかったよ 🌿');
     return;
   }
 
-  // 2. ポジティブな感想
-  const positiveWords=['楽しかった','よかった','嬉しかった','ドキドキした','いい人がいた','気になる人','話せた','できた'];
-  if(positiveWords.some(w=>text.includes(w))){
-    addBubble('them',rnd([
-      'わぁ〜！　それ聞けてよかった',
-      'そうなんだ！　どんなところが良かった？',
-      'いいじゃん！　もう少し聞かせてほしいな',
-      'それは嬉しいね！　具体的にどんな感じだった？',
-    ]));
+  // ---- Phase: done ----
+  if(CS.phase==='done'){
+    if(!CS.consultDeclined&&!CS.consultOffered&&intent==='troubled'){_offerConsult();}
+    else{_botMsg(rnd(['そっか、了解！\nまた何かあればいつでも話しかけてね 🌿','うん、分かった！\n気が向いたらいつでも話しかけてね']));}
     return;
   }
 
-  // 3a. 年齢への不安
-  const ageWords=['年齢','歳','もう遅い','遅すぎ','アラフォー','30代','40代','年取った','年齢的に'];
-  if(ageWords.some(w=>text.includes(w))){
-    addBubble('them',rnd([
-      'そうだよね、年齢って気になるよね',
-      'それって、年齢がネックになってるって感じ？',
-      'わぁ〜、そこちゃんと向き合ってるんだね',
-    ]));
-    setTimeout(()=>{
-      addBubble('them','実はね、今日の主催者の花さんが\n41歳の女性を8ヶ月でゴールインさせた例があるんだよ\n年齢よりも「今の自分」を知ることの方が大事みたい');
-      setTimeout(()=>_showConsultBtn(),1000);
-    },1200);
+  // ---- Phase: depth ----
+  if(CS.phase==='depth'){
+    if(intent==='troubled'||text.includes('今、悩んでいる')||text.includes('今悩んでいる')){_offerConsult();return;}
+    if(intent==='not_troubled'||text.includes('そこまで')){CS.phase='done';_botMsg('そっか、良かった。\n今日の気づきを大事にしてね 🌿');return;}
+    if(intent==='can_manage'||text.includes('なんとかできそう')){CS.phase='done';_botMsg('自分で進めていけそうなんだね。\n今日できたことも、ちゃんとあったと思うよ 🌿');return;}
+    CS.phase='done';_botMsg('そっか、話してくれてありがとう。\nまた何かあればいつでも話しかけてね 🌿');
     return;
   }
 
-  // 3b. 容姿・見た目への不安
-  const lookWords=['顔','容姿','見た目','ルックス','かわいくない','イケメンじゃない','外見','写真うつり','ブサイク','自分の顔','顔に自信'];
-  if(lookWords.some(w=>text.includes(w))){
-    addBubble('them',rnd([
-      'そっか〜、見た目のことって気になるよね',
-      'わぁ〜、それ正直に話してくれてありがとう',
-    ]));
+  // ---- Phase: drilling ----
+  if(CS.phase==='drilling'){
+    CS.drillTopic=text;CS.phase='exploring';
+    if(CS.topic==='positive'){
+      if(!CS.askedAbout.includes('interested')){
+        CS.askedAbout.push('interested');
+        _botMsgs(`${text}が楽しかったんだね。`,'気になった人はいた？',['いた','いなかった','まだ分からない']);
+      } else {_askDepth('そうだったんだね。');}
+      return;
+    }
+    if(CS.topic==='freetime'){
+      if(text.includes('話せた')||text.includes('いた')){_botMsgs('話せたんだね。','その人と話してみて、どんな印象だった？');}
+      else{_botMsgs('そっか、話しかけるタイミングが難しかったんだね。','何がきっかけになれば話しかけやすかったと思う？');}
+      return;
+    }
+    if(CS.topic==='nervous'){_botMsgs(`${text}の時が一番緊張したんだね。`,'その時、心の中でどんなことを考えてた？');return;}
+    if(CS.topic==='convey'){
+      if(!CS.askedAbout.includes('what_to_convey')){
+        CS.askedAbout.push('what_to_convey');
+        _botMsgs(`${text}の時に伝えたかったんだね。`,'本当はどんなことを伝えたかった？');
+      } else {_askDepth('そうだったんだね、教えてくれてありがとう。');}
+      return;
+    }
+    if(CS.topic==='confidence'){
+      if(!CS.askedAbout.includes('confidence_history')){
+        CS.askedAbout.push('confidence_history');
+        const a=S.answers||{};
+        if(a.q4&&a.q4.length>2){
+          _botMsgs(`${text}の時にそう感じたんだね。`,`登録の時に、親から「${a.q4}」ってよく言われてたって書いてくれてたよね。今日の自信のなさと、関係ありそう？`,['関係ありそう','あまり関係ない','分からない']);
+        } else {
+          _botMsgs(`${text}の時にそう感じたんだね。`,'その感じ、前からある？\nそれとも今日だけ強かった？',['前からずっとある','今日は特に強かった','前からあるけど今日も強かった']);
+        }
+      } else {_askDepth('なるほど、教えてくれてありがとう。');}
+      return;
+    }
+    if(CS.topic==='no_encounter'){
+      if(text.includes('出会う機会')||text.includes('機会が少ない')){_botMsgs('出会う機会そのものが少ないんだね。','どんな場所や方法なら出会えそうだと思う？');}
+      else if(text.includes('続かない')||text.includes('会っても')){_botMsgs('会えてもその先が続かないのか。','どのタイミングで続かなくなることが多い？');}
+      else{_botMsgs('自分に合う人がどんな人か、まだピンときてない感じかな。','今日話した人の中で、なんとなく話しやすかった人はいた？',['いた','いなかった']);}
+      return;
+    }
+    _botMsgs('そうだったんだね。','その時どんな気持ちだった？');
+    return;
+  }
+
+  // ---- Phase: opening / exploring ----
+  CS.phase='exploring';
+
+  if(intent==='age_concern'){
+    CS.topic='age_concern';
+    _botMsgs(rnd(['そうだよね、年齢って気になるよね','それって、年齢がネックになってる感じ？']),'実はね、今日の主催者の花さんが\n41歳の女性を8ヶ月でゴールインさせた例があるんだよ\n年齢よりも「今の自分」を知ることの方が大事みたい',['もっと詳しく聞きたい','そうなんだね','今はいい']);
+    return;
+  }
+  if(intent==='looks_concern'){
+    CS.topic='looks_concern';
+    addBubble('them',rnd(['そっか〜、見た目のことって気になるよね','わぁ〜、それ正直に話してくれてありがとう']));
     setTimeout(()=>{
-      addBubble('them','今日のBBQで主催者の花さんが見せてたの、見なかった？\n41歳の女性のビフォー&アフター\n写真の撮り方ひとつで、全然変わるんだって');
+      addBubble('them','今日のBBQで主催者の花さんが見せてたの、見なかった？\n41歳の女性のビフォー&アフター\n写真の撮り方ひとつで全然変わるんだって');
       setTimeout(()=>{
         addBubble('them','実は花さん、美容室もやってるから\nヘアメイクとか髪型とかファッションのことも\n気軽に相談できるんだよ');
-        setTimeout(()=>_showConsultBtn(),1000);
+        setTimeout(()=>_showChoices(['もっと詳しく聞きたい','そうなんだね','今はいい']),400);
       },1200);
     },1200);
     return;
   }
-
-  // 3c. 年収・お金への不安
-  const moneyWords=['年収','収入','お金','稼ぎ','給料','低い','高い','貯金','経済的','生活できる'];
-  if(moneyWords.some(w=>text.includes(w))){
-    addBubble('them',rnd([
-      'そうだよね、収入のことって現実的に気になるよね',
-      'それって、将来のことが不安なのかな？',
-    ]));
-    setTimeout(()=>{
-      addBubble('them','年収って大事だけど、それより「今の自分の年齢に合ったライフプラン」の方が大事だったりするよ\n花さんに相談すると、あなたに合った現実的な話が聞けるみたい');
-      setTimeout(()=>_showConsultBtn(),1000);
-    },1200);
+  if(intent==='money_concern'){
+    CS.topic='money_concern';
+    _botMsgs(rnd(['そうだよね、収入のことって現実的に気になるよね','それって、将来のことが不安なのかな？']),'年収より「今の自分の年齢に合ったライフプラン」の方が大事だったりするよ\n花さんに相談すると、あなたに合った現実的な話が聞けるみたい',['もっと詳しく聞きたい','そうなんだね','今はいい']);
     return;
   }
 
-  // 3d. 自信がない・コミュニケーションへの不安
-  const confidenceWords=['自信がない','自信ない','うまく話せない','うまくしゃべれない','コミュニケーション','人見知り','話しかけられない','口下手','引っ込み思案','どうせ私','どうせ自分'];
-  if(confidenceWords.some(w=>text.includes(w))){
-    addBubble('them',rnd([
-      'そっか〜、それって結構しんどいよね',
-      'わぁ〜、話してくれてありがとう',
-      'それ、ちゃんと向き合ってるんだね',
-    ]));
-    setTimeout(()=>{
-      addBubble('them',rnd([
-        '実は主催者の花さんも、母子家庭育ちで\n結婚なんて自分には無縁だって思ってたらしいよ\nコミュニケーションもうまくいかなくて\n悩んでた時期があったって',
-        '花さんって、母子家庭出身で\n昔はコミュニケーションがうまくいかなくて\n結婚には縁がないと思ってたらしいんだよ\nそんな花さんが今、仲人やってるって面白いよね',
-        '主催者の花さん、実は母子家庭育ちで\n自分が結婚できるなんて思ってなかったって言ってたよ\nそこから変わったきっかけを、ぜひ聞いてみてほしいな',
-      ]));
-      setTimeout(()=>_showConsultBtn(),1000);
-    },1400);
-    return;
-  }
-
-  // 3. 悩み・困りごと（一般）
-  const troubleWords=[
-    '出会いがない','会えない','うまくいかない',
-    '困っている','困ってる','悩んでいる','悩んでる','どうすれば','どうしたら',
-    'アドバイス','続かない','マッチングしない','いい人いない','進まない',
-    'モテない','わからない','不安','怖い','しんどい','つらい',
-  ];
-  if(troubleWords.some(w=>text.includes(w))){
-    addBubble('them', rnd(EMPATHY_LINES));
-    setTimeout(()=>{
-      const ctx=_personalContext();
-      if(ctx.length>0){
-        // 続きを促す場合はボタンなし。ユーザーが話してから次のステップへ
-        addBubble('them',`そういえば、${rnd(ctx)}\nそのあたり、続きのお話を聞かせてほしいな`);
-      } else {
-        addBubble('them', rnd(CONSULT_LINES));
-        setTimeout(()=>_showConsultBtn(),800);
+  switch(intent){
+    case 'positive':
+      CS.topic='positive';CS.phase='drilling';
+      _botMsgs('良かった！','どの場面が一番楽しかった？',['ろうそく作り','食事と会話','フリータイム','自己紹介']);
+      break;
+    case 'freetime':
+      CS.topic='freetime';CS.phase='drilling';
+      _botMsgs('そうだったんだ。もっとゆっくり話したかったんだね。','フリータイムでは、誰かと話せた？',['話せた','あまり話せなかった','話しかけるきっかけがなかった']);
+      break;
+    case 'nervous':
+      CS.topic='nervous';CS.phase='drilling';
+      _botMsgs('緊張するよね。','一番話しにくかったのは、どの場面だった？',['自己紹介','ろうそく作り','フリータイム','全体的に']);
+      break;
+    case 'convey':
+      CS.topic='convey';CS.phase='drilling';
+      _botMsgs('伝えたいことがあったのに、出てこなかった感じかな。','どの場面でそう思った？',['自己紹介の時','気になる人と話した時','フリータイムの時','ろうそく作りの時']);
+      break;
+    case 'confidence':
+      CS.topic='confidence';CS.phase='drilling';
+      _botMsgs('そっか。','今日のどの場面で、そう感じた？',['話しかける時','自分の話をする時','相手の反応を見た時']);
+      break;
+    case 'no_encounter':
+      CS.topic='no_encounter';CS.phase='drilling';
+      _botMsgs('出会いが少ないと、しんどいよね。','今一番困っているのは、どっちに近い？',['出会う機会が少ない','会っても続かない','自分に合う人が分からない']);
+      break;
+    case 'interested':
+      CS.topic='interested';
+      if(!CS.askedAbout.includes('interested_detail')){
+        CS.askedAbout.push('interested_detail');
+        _botMsgs('気になる人がいたんだね！','どんなところが良いと思った？');
+      } else {_botMsg('そうなんだね！\nマッチングしたら、花さんが連絡先交換のサポートをしてくれるよ');}
+      break;
+    case 'troubled':
+      CS.topic='troubled';
+      _botMsgs(rnd(EMPATHY_LINES),'もう少し話してくれる？\nどんなことで一番困ってる？');
+      break;
+    case 'not_troubled':
+      CS.phase='done';_botMsg('そっか、良かった。\n今日の気づきを大事にしてね 🌿');break;
+    case 'can_manage':
+      CS.phase='done';_botMsg('自分で進めていけそうなんだね。\n今日できたことも、ちゃんとあったと思うよ 🌿\n応援してる');break;
+    case 'decline':
+      CS.phase='done';_botMsg('了解！\n今日はお疲れ様でした。\nまた何かあればいつでも話しかけてね 🌿');break;
+    default:
+      if(['母子家庭','人見知り','口下手','引っ込み思案','コミュ'].some(w=>text.includes(w))||CS.topic==='confidence'){
+        _botMsgs(rnd(EMPATHY_LINES),rnd([
+          '実は主催者の花さんも、母子家庭育ちで\n結婚なんて自分には無縁だって思ってたらしいよ\nコミュニケーションもうまくいかなくて\n悩んでた時期があったって',
+          '花さんって、母子家庭出身で\n昔はコミュニケーションがうまくいかなくて\n結婚には縁がないと思ってたらしいんだよ\nそんな花さんが今、仲人やってるって面白いよね',
+          '主催者の花さん、実は母子家庭育ちで\n自分が結婚できるなんて思ってなかったって言ってたよ\nそこから変わったきっかけを、ぜひ聞いてみてほしいな',
+        ]));
+        if(CS.exchanges>=3&&!CS.askedAbout.includes('depth'))setTimeout(()=>_askDepth(),2000);
+        return;
       }
-    },1400);
-    return;
+      if(CS.exchanges===0){
+        _botMsg('教えてくれてありがとう。\nもう少し聞いてもいい？\n一番心に残っているのは、どの場面だった？',['ろうそく作り','食事と会話','フリータイム','自己紹介']);
+      } else if(CS.exchanges>=3&&!CS.askedAbout.includes('depth')){
+        _askDepth(rnd(['そっか、話してくれてありがとう。','なるほどね。']));
+      } else {
+        addBubble('them',rnd(EMPATHY_LINES));
+        setTimeout(()=>addBubble('them','もう少し話してくれると嬉しいな'),900);
+      }
   }
-
-  // 4. 場面キーワードへの個人反応
-  const sceneMap={
-    'ろうそく': ()=>{
-      const ctx=_personalContext().find(l=>l.includes('ろうそく'))||'どんなことを感じた？';
-      addBubble('them',`ろうそく作り、どうだった？\n${ctx}`);
-    },
-    '自己紹介': ()=>addBubble('them','自己紹介、どうだった？\n楽しかったこと、困ったこと、どっちも聞かせて'),
-    'アウサタス': ()=>addBubble('them','アウサタス、実際に使えた？\nどのワードが一番しっくりきた？'),
-    'フリータイム': ()=>addBubble('them','フリータイム、どうだった？\n気になる人と話せた？'),
-  };
-  const matchedScene=Object.keys(sceneMap).find(k=>text.includes(k));
-  if(matchedScene){ sceneMap[matchedScene](); return; }
-
-  // 5. パターンマッチ（postChatPatterns）
-  const p=CONFIG.postChatPatterns.find(x=>text.includes(x.trigger)||x.trigger.includes(text));
-  if(p){
-    S.activeChatPattern=p;
-    addBubble('them',p.userLine);
-    renderChatChoices(Object.keys(p.responses)); // 選択肢がある時だけボタン表示
-    return;
+  if(CS.exchanges>=4&&!CS.askedAbout.includes('depth')&&['nervous','convey','confidence','no_encounter','troubled'].includes(CS.topic)){
+    setTimeout(()=>_askDepth(),2500);
   }
-
-  // 6. どれにも当てはまらない → 受け止めて続きを促す（ボタンなし）
-  addBubble('them', rnd(EMPATHY_LINES));
-  setTimeout(()=>{
-    addBubble('them','もう少し話してくれると嬉しいな');
-  },900);
 }
 
-function _showConsultBtn(){
-  // ステップ1: まず「解決したい？」と聞く
-  document.getElementById('chat-choices-area').innerHTML=`
-    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="_consultStep2()">問題をちょっとでも解決したい</button>
-    <button class="chat-choice" onclick="chatDeclineConsult()">今はいい</button>`;
+function initChat(){
+  const area=document.getElementById('chat-area');
+  area.innerHTML='';
+  _resetCS();
+  const a=S.answers||{};
+  const nick=S.user?.nick||'あなた';
+  let opener=`${nick}さん、お疲れ様でした！\n続きのお話を聞かせてほしいな`;
+  if(a.q2&&a.q2.length>2){
+    opener=`${nick}さん、お疲れ様でした！\n登録のとき「${a.q2}」で困ってるって書いてたよね\n続きのお話を聞かせてほしいな`;
+  } else if(a.q1&&a.q1.length>2){
+    opener=`${nick}さん、お疲れ様でした！\n「${a.q1}」みたいな人との出会い、いかがでしたか？`;
+  }
+  addBubble('them', opener);
+  showScreen('s-chat');
 }
-function _consultStep2(){
-  document.getElementById('chat-choices-area').innerHTML='';
-  addBubble('me','解決したい');
+function openChatWith(firstMsg){
+  const area=document.getElementById('chat-area');
+  area.innerHTML='';
+  _resetCS();
+  addBubble('them','花さんBotだよ！\nなんでも話しかけてね 🌿');
+  showScreen('s-chat');
   setTimeout(()=>{
-    addBubble('them','百聞は一見にしかずじゃないけど\n花さんに聞いた方が早いかもしれないよ');
-    setTimeout(()=>{
-      document.getElementById('chat-choices-area').innerHTML=`
-        <a href="${CONFIG.organizer.consultationUrl}" target="_blank"
-          style="display:block;background:var(--green);color:#fff;border-radius:30px;
-            padding:14px;text-align:center;font-weight:700;text-decoration:none;
-            margin-bottom:8px;font-size:16px">花さんに話してみる</a>
-        <button class="chat-choice" onclick="chatDeclineConsult()">今はいい</button>`;
-    },800);
+    addBubble('me',firstMsg);
+    setTimeout(()=>_processChat(firstMsg),600);
   },400);
 }
-function chatDeclineConsult(){
-  document.getElementById('chat-choices-area').innerHTML='';
-  addBubble('them','そっか、了解！\nまた何かあればいつでも話しかけてね 🌿');
-  // ボタンは出さず自由入力を促す
-}
+function chatFreeReply(text){_processChat(text);}
 function addBubble(who,text){
   const area=document.getElementById('chat-area');
   const d=document.createElement('div');
@@ -1567,49 +1579,20 @@ function addBubble(who,text){
 }
 function renderChatChoices(choices){
   const area=document.getElementById('chat-choices-area');
-  area.innerHTML=choices.slice(0,4).map(c=>`<button class="chat-choice" onclick="chatChoose('${c}')">${c}</button>`).join('');
+  area.innerHTML=choices.slice(0,4).map(c=>`<button class="chat-choice" onclick="chatChoose('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
 }
 function chatChoose(val){
   addBubble('me',val);
   document.getElementById('chat-choices-area').innerHTML='';
-  setTimeout(()=>{
-    if(S.activeChatPattern){
-      const p=S.activeChatPattern;
-      const resp=p.responses[val]||Object.values(p.responses)[0];
-      addBubble('them',resp);
-      if(p.consultHint&&(val.includes('自信がない')||val.includes('以下')||val.includes('難しかった')||val.includes('なかった')||val.includes('ない'))){
-        setTimeout(()=>{
-          addBubble('them',`そしたら花さんに\n相談してみたら？\n無料でできるらしいよ`);
-          document.getElementById('chat-choices-area').innerHTML=`<a href="${CONFIG.organizer.consultationUrl}" target="_blank" style="display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;margin-bottom:8px;font-size:16px">無料で相談する</a><button class="chat-choice" onclick="chatEnd()">今は大丈夫</button>`;
-        },800);
-      } else {
-        setTimeout(()=>{
-          addBubble('them','他に何かある？\n自由に話しかけてね');
-          S.activeChatPattern=null;
-          // ボタンは出さず、自由入力を促す
-        },1000);
-      }
-    } else {
-      const p=CONFIG.postChatPatterns.find(x=>x.trigger===val);
-      if(p){
-        S.activeChatPattern=p;
-        addBubble('them',p.userLine);
-        renderChatChoices(Object.keys(p.responses));
-      } else {
-        addBubble('them','そうなんだね！\n教えてくれてありがとう');
-        setTimeout(()=>renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger)),800);
-      }
-    }
-  },600);
+  setTimeout(()=>_processChat(val),500);
 }
-function chatEnd(){document.getElementById('chat-choices-area').innerHTML='<button class="chat-choice" onclick="chatChoose(\'今日は疲れたので終わりたい\')">終わりにする</button>';}
 function chatFreeInput(){
   const v=document.getElementById('chat-free-input').value.trim();
   if(!v)return;
   document.getElementById('chat-free-input').value='';
   document.getElementById('chat-choices-area').innerHTML='';
   addBubble('me',v);
-  setTimeout(()=>chatFreeReply(v),600);
+  setTimeout(()=>_processChat(v),600);
 }
 function stopMessages(){
   S.msgStopped=true;save();
