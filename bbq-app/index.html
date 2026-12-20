@@ -1307,12 +1307,13 @@ function _intent(text){
   if(['なんとかできそう','自分でなんとか','大丈夫そう','なんとかなる'].some(w=>t.includes(w))) return 'can_manage';
   if(['今はいい','今はいいです','大丈夫です','必要ない','いらない','遠慮します'].some(w=>t.includes(w))) return 'decline';
   if(['年齢','歳','もう遅い','遅すぎ','アラフォー','年取った','年齢的に'].some(w=>t.includes(w))) return 'age_concern';
-  if(['顔','容姿','見た目','ルックス','かわいくない','イケメン','外見','写真うつり','顔に自信'].some(w=>t.includes(w))) return 'looks_concern';
+  if(['顔','容姿','見た目','ルックス','かわいくない','イケメン','外見','写真うつり','顔に自信','ファッション','写真写り','写真の写り','服装に自信'].some(w=>t.includes(w))) return 'looks_concern';
   if(['年収','収入','給料','稼ぎ','経済的','生活できる','お金'].some(w=>t.includes(w))) return 'money_concern';
   if(['ドタキャン','すっぽかし','約束を破','待ちぼうけ','キャンセルされ'].some(w=>t.includes(w))) return 'ghosted';
   if((t.includes('相談所')||t.includes('結婚相談'))&&['高そう','高い','費用','料金','値段','入会費','月'].some(w=>t.includes(w))) return 'consult_cost';
   if(['理想の相手に出会うためには','どうすれば理想','理想の相手に出会うには','理想の人に出会うには','理想の人に出会いたい'].some(w=>t.includes(w))) return 'ideal_how';
   if(['理想の相手に出会えない','理想の人に出会えない','理想の相手がいない','理想の人に会えない','理想の人が見つからない'].some(w=>t.includes(w))) return 'no_ideal';
+  if(['強みが分からない','強みが見えない','自分の強み','弱みばかり','同じところでつまずく','いつもつまずく','繰り返してしまう','気質が分からない','自分の型','自分に合う相手が分からない'].some(w=>t.includes(w))) return 'self_discover';
   return 'unknown';
 }
 
@@ -1382,7 +1383,7 @@ function _processChat(text){
 
   // ---- Phase: consult ----
   if(CS.phase==='consult'){
-    if(text.includes('相談してみたい')||text.includes('相談したい')){
+    if(text.includes('相談してみたい')||text.includes('相談したい')||text.includes('聞いてみたい')){
       CS.phase='done';
       _botMsg('良かった！\n花さんに伝えておくね');
       setTimeout(()=>{document.getElementById('chat-choices-area').innerHTML=`<a href="${CONFIG.organizer.consultationUrl}" target="_blank" style="display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px">無料相談を申し込む</a>`;},600);
@@ -1442,9 +1443,9 @@ function _processChat(text){
         CS.askedAbout.push('confidence_history');
         const a=S.answers||{};
         if(a.q4&&a.q4.length>2){
-          _botMsgs(`${text}にそう感じたんだね。`,`登録の時に、親から「${a.q4}」ってよく言われてたって書いてくれてたよね。今日の自信のなさと、関係ありそう？`,['関係ありそう','あまり関係ない','分からない']);
+          _botMsgs(`${text}なんだね。`,`登録の時に、親から「${a.q4}」ってよく言われてたって書いてくれてたよね。今日の自信のなさと、関係ありそう？`,['関係ありそう','あまり関係ない','分からない']);
         } else {
-          _botMsgs(`${text}にそう感じたんだね。`,'その感じ、前からある？\nそれとも今日だけ強かった？',['前からずっとある','今日は特に強かった','前からあるけど今日も強かった']);
+          _botMsgs(`${text}なんだね。`,'その感じ、前からある？\nそれとも今日だけ強かった？',['前からずっとある','今日は特に強かった','前からあるけど今日も強かった']);
         }
       } else {_askDepth('なるほど、教えてくれてありがとう。');}
       return;
@@ -1486,6 +1487,10 @@ function _processChat(text){
       } else {
         _botMsgs('自分に合う人がピンとこないんだね。','今日話した人の中で、なんとなく話しやすかった人はいた？',['いた','いなかった']);
       }
+      return;
+    }
+    if(CS.topic==='self_discover'){
+      _askDepth(`${text}について、もう少し知っていきたいんだね。`);
       return;
     }
     _botMsgs('そうだったんだね。','その時どんな気持ちだった？');
@@ -1541,7 +1546,12 @@ function _processChat(text){
       break;
     case 'confidence':
       CS.topic='confidence';CS.phase='drilling';
-      _botMsgs('そっか。','今日のどの場面で、そう感じた？',['話しかける時','自分の話をする時','相手の反応を見た時']);
+      if(text.includes('会話')||text.includes('コミュ')||text.includes('しゃべ')){
+        addBubble('them','会話って、うまい言葉をたくさん知っていることじゃないと思う。\n花さんは約5,000人の美容師を見てきて\n相手の気持ちを汲み取る言葉が大事だって言ってるよ');
+        setTimeout(()=>_botMsg('会話で一番困るのは、どのあたり？',['話しかける時','自分の話をする時','相手の話を聞く時']),900);
+      } else {
+        _botMsgs('そっか。','今日のどの場面で、そう感じた？',['話しかける時','自分の話をする時','相手の反応を見た時']);
+      }
       break;
     case 'no_encounter':
       CS.topic='no_encounter';CS.phase='drilling';
@@ -1562,6 +1572,14 @@ function _processChat(text){
     case 'no_ideal':
       CS.topic='no_ideal';CS.phase='drilling';
       _botMsgs('出会いたいのに出会えないと、しんどいよね。','今は、出会う機会が少ない感じ？\nそれとも、会っても理想と違う感じ？',['出会う機会が少ない','会っても理想と違う','自分に合う人が分からない']);
+      break;
+    case 'self_discover':
+      CS.topic='self_discover';CS.phase='drilling';
+      addBubble('them','自分のことが分からないと、婚活も進めにくいよね。');
+      setTimeout(()=>{
+        addBubble('them','花さんは四柱推命もできるから\n生まれ持った気質から\n強みや弱み、つまずきやすいところを\n可視化して見ることもできるよ');
+        setTimeout(()=>_botMsg('今一番見てみたいのは、どのあたり？',['自分の強み','自分の弱み','つまずいている問題']),1200);
+      },900);
       break;
     case 'interested':
       CS.topic='interested';
