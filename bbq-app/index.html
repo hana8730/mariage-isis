@@ -1492,8 +1492,8 @@ function chatFreeReply(text){
     setTimeout(()=>{
       const ctx=_personalContext();
       if(ctx.length>0){
+        // 続きを促す場合はボタンなし。ユーザーが話してから次のステップへ
         addBubble('them',`そういえば、${rnd(ctx)}\nそのあたり、続きのお話を聞かせてほしいな`);
-        setTimeout(()=>_showConsultBtn(),1200);
       } else {
         addBubble('them', rnd(CONSULT_LINES));
         setTimeout(()=>_showConsultBtn(),800);
