@@ -1206,31 +1206,77 @@ function openChatWith(firstMsg){
     setTimeout(()=>chatFreeReply(firstMsg), 600);
   }, 400);
 }
+// 労いフレーズ15種
+const EMPATHY_LINES=[
+  'わぁ〜それ、ちゃんと向き合ってるんだね',
+  'わぁ〜、それって結構エネルギーいるよね',
+  'わぁ〜、話してくれてありがとう',
+  'それって、〇〇ってこと？\nつまり、自分のどこかが伝わってない感じ？',
+  'それって、ずっと気になってたやつ？',
+  'そうだよね〜、婚活ってそこが一番しんどいよね',
+  'そうだよね〜、ひとりで抱えてたの？',
+  'うわ、それ正直に話してくれてよかった',
+  'なるほどな〜、それってさ、いつ頃から？',
+  'えっ、それって思ってたより深いとこの話だね',
+  'そっか〜、言葉にするだけでもすごいと思う',
+  'それ、すごくリアルな悩みだよ\nみんな口にしないだけで、同じこと感じてること多い',
+  'うん、うん。それで、どうしたいと思ってる？',
+  'それってさ、相手がどうというより\n自分がどう動くかって話かもね',
+  'へえ、そういうふうに感じてたんだ\n教えてくれてよかった',
+];
+
+// 相談誘導フレーズ20種（押しつけない・自然な流れ）
+const CONSULT_LINES=[
+  'ちなみにさ、花さんってそういうの専門に聞いてくれる人なんだよね\n興味あったら聞いてみるのもありかも',
+  'そういえばさ、今日の仲人の花さん\nああいうこと、無料で相談できるらしいよ',
+  'もし気が向いたらだけど\n花さんってそういう話、一緒に整理してくれるタイプだよ',
+  'それ、花さんに言ったら何か変わるかもしれない\n押しつけじゃなくて、ただの提案ね',
+  'あのさ、花さんって今日のことで相談できるんだって\nもしよかったら、ちょっと話してみたら？',
+  'これって、ひとりで考えるより\n誰かに話した方が絶対早いやつだよ\n花さん、そういうの得意そうだったよね',
+  'そういえばさ、花さん婚活のプロでしょ\nこういう話、聞いてもらったら楽になりそうじゃない？',
+  '花さんのこと、今日どう思った？\nもし信頼できそうって思ったなら、相談してみる価値あると思う',
+  'なんかさ、それ聞いてて\n花さんに話したら何か変わりそうだなって思った\nどう思う？',
+  'それって、婚活の流れの中でよくある壁なんだよね\n花さんはたぶんもう何十人も見てきてるはず',
+  'うーん、それって答えが一個じゃない気がするから\n花さんみたいな人に聞くのが一番かも',
+  '花さんに聞いてみたら、って言いたいわけじゃないけど\nそういう人が近くにいるって使わないともったいないよね',
+  'ちなみにさ、無料で相談できるみたいだよ\nハードル低いし、ちょっとだけ話してみるとか',
+  'なんか今日一日でいろいろ感じたんだと思う\nそれ、花さんに話したら整理できそうじゃない？',
+  'そっか〜\nじゃあさ、花さんに「こういうこと思った」って話すだけでもいいかもよ',
+  '決断とかじゃなくていいんだよ\nただ「こんな悩みがある」って話を聞いてもらうだけで\n変わること、あるから',
+  '花さんってさ、押しつけてくる感じじゃないじゃん\nだからこそ、話しやすいと思う',
+  'これ続けて考え込むより\n一回だけ花さんに話してみるっていう選択肢、あるよ',
+  'もし気が向いたら、だけど\n相談って、決断じゃないからね\nただ話すだけでいいんだよ',
+  'なんかね、今日のあなたを見てて\nちゃんと向き合える人だと思ったから\n花さんに話したらきっといい方向になると思う',
+];
+
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
 function chatFreeReply(text){
   // 悩み・困りごとキーワード検知
   const troubleWords=[
-    '出会いがない','出会いが少ない','出会いがない','会えない',
-    '自信がない','自信がもてない','うまくいかない','うまく話せない',
+    '出会いがない','会えない','自信がない','うまくいかない','うまく話せない',
     '困っている','困ってる','悩んでいる','悩んでる','どうすれば','どうしたら',
-    'アドバイス','相談','婚活どうすれば','続かない','告白できない',
-    'マッチングしない','いい人いない','なかなか','進まない','モテない',
-    '何から','どこから','わからない','不安','怖い','緊張',
+    'アドバイス','相談','続かない','告白できない','マッチングしない',
+    'いい人いない','なかなか','進まない','モテない','何から','わからない',
+    '不安','怖い','緊張','しんどい','つらい','疲れた',
   ];
   const isTrouble=troubleWords.some(w=>text.includes(w));
 
   if(isTrouble){
-    addBubble('them','そっか、それって結構しんどいよね\nちょっと聞いてもいい？');
+    // まず労う
+    addBubble('them', rnd(EMPATHY_LINES));
     setTimeout(()=>{
-      addBubble('them','実はね、花さんに無料で相談できるんだよ\n婚活のプロだから、きっと一緒に整理してくれると思う');
+      // 少し間を置いてから自然に誘導
+      addBubble('them', rnd(CONSULT_LINES));
       setTimeout(()=>{
         document.getElementById('chat-choices-area').innerHTML=`
           <a href="${CONFIG.organizer.consultationUrl}" target="_blank"
             style="display:block;background:var(--green);color:#fff;border-radius:30px;
               padding:14px;text-align:center;font-weight:700;text-decoration:none;
-              margin-bottom:8px;font-size:16px">花さんに聞いてみる</a>
-          <button class="chat-choice" onclick="chatDeclineConsult()">今は大丈夫</button>`;
+              margin-bottom:8px;font-size:16px">花さんに話してみる</a>
+          <button class="chat-choice" onclick="chatDeclineConsult()">今はいい</button>`;
       },800);
-    },800);
+    },1400);
     return;
   }
 
@@ -1241,13 +1287,16 @@ function chatFreeReply(text){
     addBubble('them',p.userLine);
     renderChatChoices(Object.keys(p.responses));
   } else {
-    addBubble('them','そっか、話してくれてありがとう\n他にも何か気になること、ある？');
-    renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger));
+    addBubble('them', rnd(EMPATHY_LINES));
+    setTimeout(()=>{
+      addBubble('them','他にも何か気になること、ある？');
+      renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger));
+    },900);
   }
 }
 function chatDeclineConsult(){
   document.getElementById('chat-choices-area').innerHTML='';
-  addBubble('them','了解！\nまた何かあればいつでも話しかけてね 🌿');
+  addBubble('them','そっか、了解！\nまた何かあればいつでも話しかけてね 🌿');
   setTimeout(()=>renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger)),800);
 }
 function addBubble(who,text){
