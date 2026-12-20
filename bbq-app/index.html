@@ -1309,6 +1309,10 @@ function _intent(text){
   if(['年齢','歳','もう遅い','遅すぎ','アラフォー','年取った','年齢的に'].some(w=>t.includes(w))) return 'age_concern';
   if(['顔','容姿','見た目','ルックス','かわいくない','イケメン','外見','写真うつり','顔に自信'].some(w=>t.includes(w))) return 'looks_concern';
   if(['年収','収入','給料','稼ぎ','経済的','生活できる','お金'].some(w=>t.includes(w))) return 'money_concern';
+  if(['ドタキャン','すっぽかし','約束を破','待ちぼうけ','キャンセルされ'].some(w=>t.includes(w))) return 'ghosted';
+  if((t.includes('相談所')||t.includes('結婚相談'))&&['高そう','高い','費用','料金','値段','入会費','月'].some(w=>t.includes(w))) return 'consult_cost';
+  if(['理想の相手に出会うためには','どうすれば理想','理想の相手に出会うには','理想の人に出会うには','理想の人に出会いたい'].some(w=>t.includes(w))) return 'ideal_how';
+  if(['理想の相手に出会えない','理想の人に出会えない','理想の相手がいない','理想の人に会えない','理想の人が見つからない'].some(w=>t.includes(w))) return 'no_ideal';
   return 'unknown';
 }
 
@@ -1438,9 +1442,9 @@ function _processChat(text){
         CS.askedAbout.push('confidence_history');
         const a=S.answers||{};
         if(a.q4&&a.q4.length>2){
-          _botMsgs(`${text}の時にそう感じたんだね。`,`登録の時に、親から「${a.q4}」ってよく言われてたって書いてくれてたよね。今日の自信のなさと、関係ありそう？`,['関係ありそう','あまり関係ない','分からない']);
+          _botMsgs(`${text}にそう感じたんだね。`,`登録の時に、親から「${a.q4}」ってよく言われてたって書いてくれてたよね。今日の自信のなさと、関係ありそう？`,['関係ありそう','あまり関係ない','分からない']);
         } else {
-          _botMsgs(`${text}の時にそう感じたんだね。`,'その感じ、前からある？\nそれとも今日だけ強かった？',['前からずっとある','今日は特に強かった','前からあるけど今日も強かった']);
+          _botMsgs(`${text}にそう感じたんだね。`,'その感じ、前からある？\nそれとも今日だけ強かった？',['前からずっとある','今日は特に強かった','前からあるけど今日も強かった']);
         }
       } else {_askDepth('なるほど、教えてくれてありがとう。');}
       return;
@@ -1451,6 +1455,39 @@ function _processChat(text){
       else{_botMsgs('自分に合う人がどんな人か、まだピンときてない感じかな。','今日話した人の中で、なんとなく話しやすかった人はいた？',['いた','いなかった']);}
       return;
     }
+    if(CS.topic==='age_concern'){
+      // ユーザーが理由を答えた → 花さんのデータを共有してdepth check
+      _botMsgs(
+        `そう感じてしまうのも分かるよ。\nでも花さん曰く\n40代・50代の人でも\n3人に1人は結婚できるという\nしっかりしたデータがあるんだって。\n年齢だけで無理と決めなくて大丈夫だよ`,
+        '今その気持ち、どれくらいの感じ？',
+        ['今、悩んでいる','そこまで悩んでいない','そのうち何とかできそう']
+      );
+      CS.askedAbout.push('depth');CS.phase='depth';
+      return;
+    }
+    if(CS.topic==='ghosted'){
+      _botMsgs(`${text}んだね。\nそれって、しんどいよね。`,'ドタキャンの後、どんな気持ちになる？');
+      return;
+    }
+    if(CS.topic==='consult_cost'){
+      _botMsgs(
+        `${text}が一番気になってるんだね。`,
+        '料金や進め方は、入会前に\n無料相談で確認できるよ。\n花さんに聞いてみる？',
+        ['無料相談で聞いてみたい','もう少し話したい','今はいい']
+      );
+      CS.phase='consult';CS.consultOffered=true;
+      return;
+    }
+    if(CS.topic==='ideal_how'||CS.topic==='no_ideal'){
+      if(text.includes('出会う機会')){
+        _botMsgs('出会う機会が少ないのか。','今日のBBQみたいな場を増やしていくのも一つだよね。\n他に試してみたことはある？');
+      } else if(text.includes('続かない')||text.includes('理想と違う')){
+        _botMsgs('会えても「この人だ」ってならないのか。','どんなところが「理想と違う」って感じることが多い？');
+      } else {
+        _botMsgs('自分に合う人がピンとこないんだね。','今日話した人の中で、なんとなく話しやすかった人はいた？',['いた','いなかった']);
+      }
+      return;
+    }
     _botMsgs('そうだったんだね。','その時どんな気持ちだった？');
     return;
   }
@@ -1459,15 +1496,12 @@ function _processChat(text){
   CS.phase='exploring';
 
   if(intent==='age_concern'){
-    CS.topic='age_concern';
-    addBubble('them',rnd(['そうだよね、年齢って気になるよね','それって、年齢がネックになってる感じ？']));
-    setTimeout(()=>{
-      addBubble('them','実はね、花さんが言うには\nどの世代でも3人に1人は結婚できてるらしいよ\nだから年齢はあんまり問題じゃないんだって');
-      setTimeout(()=>{
-        addBubble('them','結局、方法なんだよね\n今日の主催者の花さんが\n41歳の女性を8ヶ月でゴールインさせた例もあるし\n「今の自分」を知ることの方がずっと大事みたい');
-        setTimeout(()=>_showChoices(['もっと詳しく聞きたい','そうなんだね','今はいい']),400);
-      },1200);
-    },1200);
+    CS.topic='age_concern';CS.phase='drilling';
+    _botMsgs(
+      rnd(['年齢のことで、無理かもしれないって感じてるんだね。','そうだよね、年齢って気になるよね。']),
+      '一番気になっているのは、どんなこと？',
+      ['出会いの数が減ること','相手に選ばれないこと','結婚が遅れること']
+    );
     return;
   }
   if(intent==='looks_concern'){
@@ -1512,6 +1546,22 @@ function _processChat(text){
     case 'no_encounter':
       CS.topic='no_encounter';CS.phase='drilling';
       _botMsgs('出会いが少ないと、しんどいよね。','今一番困っているのは、どっちに近い？',['出会う機会が少ない','会っても続かない','自分に合う人が分からない']);
+      break;
+    case 'ghosted':
+      CS.topic='ghosted';CS.phase='drilling';
+      _botMsgs('ドタキャンされると、しんどいよね。\n準備して待っていた分、余計に疲れると思う。','それって、何度も起きてること？',['何度もある','たまにある','最近あった']);
+      break;
+    case 'consult_cost':
+      CS.topic='consult_cost';CS.phase='drilling';
+      _botMsgs('興味はあるけど、料金が心配なんだね。\n分からないまま入るのは不安だと思う。','一番気になるのは、どのあたり？',['総額が分からない','毎月の費用','自分に合うか分からない']);
+      break;
+    case 'ideal_how':
+      CS.topic='ideal_how';CS.phase='drilling';
+      _botMsgs('理想の相手に出会いたいんだね。','今一番難しいと感じているのは、どのあたり？',['出会う機会が少ない','会っても続かない','自分に合う人が分からない']);
+      break;
+    case 'no_ideal':
+      CS.topic='no_ideal';CS.phase='drilling';
+      _botMsgs('出会いたいのに出会えないと、しんどいよね。','今は、出会う機会が少ない感じ？\nそれとも、会っても理想と違う感じ？',['出会う機会が少ない','会っても理想と違う','自分に合う人が分からない']);
       break;
     case 'interested':
       CS.topic='interested';
