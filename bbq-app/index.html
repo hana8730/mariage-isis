@@ -1610,58 +1610,76 @@ function removePhoto(i){
 // HOME PARTICLES
 // ============================================================
 let _particlesInited=false;
-// 季節モード: 'spring'（桜+緑）/ 'autumn'（黄+緑）
-let SEASON='spring';
 
-function initHomeParticles(){
-  if(_particlesInited)return;
-  _particlesInited=true;
-  _spawnParticles();
-}
-function setSeasonMode(s){
-  SEASON=s;
-  _particlesInited=false;
-  document.getElementById('particle-container').innerHTML='';
-  _spawnParticles();
-  _particlesInited=true;
+// 開くたびに1種類だけ、4種ローテーション
+// 0:緑の葉 / 1:桜の花びら / 2:蝶々 / 3:太陽
+const PARTICLE_MODES=['leaf','petal','butterfly','sun'];
+function _getParticleMode(){
+  const count=parseInt(localStorage.getItem('bbq_visit')||'0');
+  localStorage.setItem('bbq_visit', String(count+1));
+  return PARTICLE_MODES[count % PARTICLE_MODES.length];
 }
 
-// 花びら・葉 PNG画像リスト
 const PNG_SAKURA=['particles/petal1.png','particles/petal2.png','particles/petal3.png','particles/petal4.png'];
 const PNG_LEAF_G=['particles/leaf-g1.png','particles/leaf-g2.png','particles/leaf-g3.png','particles/leaf-g4.png'];
 const PNG_LEAF_Y=['particles/leaf-y1.png','particles/leaf-y2.png','particles/leaf-y3.png','particles/leaf-y4.png'];
 
 function rndBetween(a,b){return a+Math.random()*(b-a);}
-function _spawnParticles(){
-  const container=document.getElementById('particle-container');
-  if(!container)return;
-  const isSp=SEASON==='spring';
-  const sakuraCount=isSp?14:0;
-  const greenCount=isSp?8:0;
-  const yellowCount=isSp?0:14;
 
-  const specs=[
-    ...Array.from({length:sakuraCount},()=>({cls:'petal',imgs:PNG_SAKURA,minSize:28,maxSize:46})),
-    ...Array.from({length:greenCount},()=>({cls:'leaf-g',imgs:PNG_LEAF_G,minSize:24,maxSize:40})),
-    ...Array.from({length:yellowCount},()=>({cls:'leaf-y',imgs:PNG_LEAF_Y,minSize:28,maxSize:46})),
-  ];
-  specs.forEach(sp=>{
-    const div=document.createElement('div');
-    div.className=sp.cls;
-    const size=rndBetween(sp.minSize,sp.maxSize);
-    const left=rndBetween(0,96);
-    const dur=rndBetween(8,16);
-    const delay=-rndBetween(0,dur);
-    const sway=rndBetween(-50,50);
-    div.style.cssText=`left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px`;
-    const img=document.createElement('img');
-    img.src=sp.imgs[Math.floor(Math.random()*sp.imgs.length)];
-    img.alt='';
-    img.style.cssText='width:100%;height:100%;object-fit:contain';
-    div.appendChild(img);
-    container.appendChild(div);
-  });
+function initHomeParticles(){
+  if(_particlesInited)return;
+  _particlesInited=true;
+  const mode=_getParticleMode();
+  _applyParticleMode(mode);
 }
+
+function _applyParticleMode(mode){
+  const bf=document.getElementById('bf-wrap');
+  const sun=document.getElementById('sun-png-wrap');
+  const rays=document.querySelector('.sun-rays');
+  const container=document.getElementById('particle-container');
+  if(container) container.innerHTML='';
+
+  // まず全部消す
+  if(bf) bf.style.display='none';
+  if(sun) sun.style.display='none';
+  if(rays) rays.style.display='none';
+
+  if(mode==='butterfly'){
+    if(bf) bf.style.display='block';
+  } else if(mode==='sun'){
+    if(sun) sun.style.display='flex';
+    if(rays) rays.style.display='block';
+  } else {
+    const imgs=mode==='petal'?PNG_SAKURA:(mode==='leaf-y'?PNG_LEAF_Y:PNG_LEAF_G);
+    const cls=mode==='petal'?'petal':(mode==='leaf-y'?'leaf-y':'leaf-g');
+    const count=mode==='petal'?12:10;
+    for(let i=0;i<count;i++){
+      const div=document.createElement('div');
+      div.className=cls;
+      const size=rndBetween(28,46);
+      const left=rndBetween(0,96);
+      const dur=rndBetween(8,16);
+      const delay=-rndBetween(0,dur);
+      const sway=rndBetween(-50,50);
+      div.style.cssText=`left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--sway:${sway}px`;
+      const img=document.createElement('img');
+      img.src=imgs[Math.floor(Math.random()*imgs.length)];
+      img.alt='';
+      img.style.cssText='width:100%;height:100%;object-fit:contain';
+      div.appendChild(img);
+      if(container) container.appendChild(div);
+    }
+  }
+}
+
+// コンソールから手動切替可能
+function setParticleMode(mode){_particlesInited=true;_applyParticleMode(mode);}
+// 秋モード（黄色い葉）
+function setSeasonMode(s){
+  if(s==='autumn'){_applyParticleMode('leaf-y');} else {_applyParticleMode('leaf');}
+}
+function _spawnParticles(){} // 後方互換用（呼ばれても何もしない）
 
 // ============================================================
 // INIT
