@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AI婚活サポート | 婚活BBQ</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#2D7A3A;--green2:#4CAF50;--gold:#F5A623;--sky:#87CEEB;
+  --cream:#FFFDF5;--brown:#8B6914;--white:#fff;--text:#1A1A1A;
+  --mid:#666;--red:#E53935;--pink:#F48FB1;--blue:#1565C0;
+  --radius:16px;--shadow:0 4px 20px rgba(0,0,0,.18);
+  --btn-h:60px;
+}
+html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro','BIZ UDPGothic',sans-serif}
+#app{min-height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;overflow:hidden}
+
+/* ===== SCREENS ===== */
+.screen{display:none;flex-direction:column;min-height:100vh;position:relative}
+.screen.active{display:flex}
+
+/* ===== FANTASY BG ===== */
+.fantasy-bg{
+  position:absolute;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(180deg,#87CEEB 0%,#B8E4A0 38%,#5D8A3C 60%,#3A6B2A 80%,#8B6914 100%);
+}
+.fantasy-bg::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:35%;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.2));
+}
+.tree{position:absolute;bottom:30%}
+.tree svg{display:block}
+
+/* ===== CONTENT LAYER ===== */
+.content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:16px}
+
+/* ===== HEADER ===== */
+.hdr{background:rgba(255,255,255,.92);border-radius:var(--radius);padding:12px 16px;
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;box-shadow:var(--shadow)}
+.hdr-avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--green);overflow:hidden;flex-shrink:0}
+.hdr-name{font-size:15px;font-weight:700;color:var(--text)}
+.hdr-nick{font-size:12px;color:var(--mid)}
+
+/* ===== CARD ===== */
+.card{background:rgba(255,255,255,.95);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);margin-bottom:12px}
+.card-title{font-size:18px;font-weight:900;color:var(--green);margin-bottom:12px;text-align:center;line-height:1.5;white-space:pre-line}
+.card-body{font-size:15px;line-height:1.9;color:var(--text);white-space:pre-line}
+
+/* ===== BUTTONS ===== */
+.btn{display:block;width:100%;min-height:var(--btn-h);border-radius:50px;border:none;
+  font-family:inherit;font-size:17px;font-weight:900;cursor:pointer;padding:14px 20px;
+  transition:.18s;line-height:1.4;text-align:center;white-space:pre-line}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(45,122,58,.4)}
+.btn-primary:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#fff;box-shadow:0 4px 12px rgba(245,166,35,.4)}
+.btn-outline{background:#fff;color:var(--green);border:2.5px solid var(--green)}
+.btn-red{background:var(--red);color:#fff}
+.btn-sm{min-height:48px;font-size:15px;border-radius:30px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row .btn{flex:1}
+
+/* ===== GAME HOME BUTTONS ===== */
+.game-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:24px}
+.char-wrap{margin-bottom:16px;position:relative}
+.char-wrap svg{filter:drop-shadow(0 8px 16px rgba(0,0,0,.3))}
+.game-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:320px}
+.gbtn{background:rgba(255,255,255,.9);border:none;border-radius:50%;width:120px;height:120px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;
+  box-shadow:var(--shadow);transition:.18s;color:var(--text);justify-self:center}
+.gbtn .icon{font-size:28px;margin-bottom:4px}
+.gbtn:active{transform:scale(.93)}
+.gbtn.quest{background:rgba(100,180,100,.92);color:#fff}
+.gbtn.status{background:rgba(240,160,80,.92);color:#fff}
+.gbtn.save{background:rgba(80,140,200,.92);color:#fff}
+.gbtn.settings{background:rgba(160,100,200,.92);color:#fff}
+
+.kw-bar{background:rgba(0,0,0,.55);border-radius:12px;padding:10px 14px;margin:10px 0 0;width:100%;max-width:360px;display:flex;gap:8px}
+.kw-input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:15px;font-family:inherit;placeholder-color:rgba(255,255,255,.6)}
+.kw-input::placeholder{color:rgba(255,255,255,.6)}
+.kw-btn{background:var(--gold);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+
+/* ===== FORM ===== */
+.flabel{font-size:14px;font-weight:700;color:var(--mid);display:block;margin-bottom:6px;white-space:pre-line;line-height:1.6}
+.finput{width:100%;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:16px;font-family:inherit;-webkit-appearance:none}
+.finput:focus{outline:none;border-color:var(--green)}
+.fg{margin-bottom:16px}
+.choice-grid{display:flex;flex-direction:column;gap:10px}
+.choice-btn{background:#f4f4f4;border:2px solid #ddd;border-radius:12px;padding:14px;
+  font-size:16px;font-family:inherit;cursor:pointer;text-align:left;transition:.15s}
+.choice-btn.sel{background:#E8F5E9;border-color:var(--green);font-weight:700;color:var(--green)}
+.check-row{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eee}
+.check-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);flex-shrink:0;margin-top:2px}
+.check-row label{font-size:13px;line-height:1.7;white-space:pre-line;color:var(--text)}
+
+/* ===== AVATAR GRID ===== */
+.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.av-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:12px;padding:8px;border:3px solid transparent;transition:.15s}
+.av-item.sel{border-color:var(--green);background:#E8F5E9}
+.av-item svg{width:62px;height:62px;border-radius:50%;background:#F0F0F0}
+.av-item span{font-size:11px;text-align:center;color:var(--mid)}
+
+/* ===== PROGRESS ===== */
+.prog-wrap{background:rgba(255,255,255,.85);border-radius:8px;overflow:hidden;height:8px;margin-bottom:14px}
+.prog-bar{background:var(--green);height:100%;border-radius:8px;transition:.4s}
+.step-label{font-size:12px;color:rgba(255,255,255,.85);text-align:right;margin-bottom:6px}
+
+/* ===== PERSONAL CARD ===== */
+.pcard{background:linear-gradient(135deg,#E8F5E9,#FFF9C4);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.pcard-name{font-size:22px;font-weight:900;color:var(--green);margin-bottom:4px}
+.pcard-tag{font-size:12px;color:var(--mid)}
+.pcard-body{font-size:14px;line-height:1.9;color:var(--text);margin-top:12px;white-space:pre-line}
+
+/* ===== RADAR CHART ===== */
+.radar-wrap{text-align:center;margin:16px 0}
+.radar-score{font-size:32px;font-weight:900;color:var(--green)}
+.radar-label{font-size:12px;color:var(--mid)}
+
+/* ===== TIMER ===== */
+.timer-circle{width:140px;height:140px;border-radius:50%;background:var(--green);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+  box-shadow:0 0 0 8px rgba(45,122,58,.2)}
+.timer-num{font-size:36px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+
+/* ===== CHAT ===== */
+.chat-area{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:78%;padding:12px 16px;border-radius:18px;font-size:15px;line-height:1.7;white-space:pre-line}
+.bubble.them{background:rgba(255,255,255,.92);color:var(--text);border-bottom-left-radius:4px;align-self:flex-start}
+.bubble.me{background:var(--green);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.chat-choices{display:flex;flex-direction:column;gap:8px;padding:12px}
+.chat-choice{background:#fff;border:2px solid var(--green);border-radius:30px;padding:12px 18px;font-size:14px;font-family:inherit;cursor:pointer;text-align:left;white-space:pre-line;line-height:1.5}
+.chat-input-row{display:flex;gap:8px;padding:12px;background:rgba(255,255,255,.95)}
+.chat-input-row input{flex:1;padding:12px;border:2px solid #ddd;border-radius:30px;font-size:16px;font-family:inherit}
+.chat-input-row button{background:var(--green);color:#fff;border:none;border-radius:30px;padding:12px 18px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+
+/* ===== VIDEO ===== */
+.video-frame{background:#000;border-radius:16px;overflow:hidden;position:relative;padding-bottom:56.25%;margin:12px 0}
+.video-frame img,.video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.video-warn{background:#FFF3E0;border-radius:12px;padding:14px;font-size:13px;line-height:1.8;color:#E65100;margin-bottom:12px}
+
+/* ===== STORY STEPS ===== */
+.story-step{text-align:center;padding:20px 0;font-size:19px;font-weight:700;line-height:1.9;white-space:pre-line;color:var(--text)}
+.story-nav{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.story-dot{width:10px;height:10px;border-radius:50%;background:#ddd;cursor:pointer}
+.story-dot.active{background:var(--green)}
+
+/* ===== RULES ===== */
+.rule-item{background:#FFF3E0;border-left:4px solid var(--gold);border-radius:8px;padding:14px 16px;margin-bottom:10px;font-size:15px;line-height:1.9;white-space:pre-line;color:var(--text)}
+
+/* ===== TIMELINE ===== */
+.tl{display:flex;flex-direction:column}
+.tl-row{display:flex;gap:12px;padding-bottom:16px}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:56px;flex-shrink:0}
+.tl-time{font-size:12px;font-weight:700;color:var(--green)}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--green);margin:4px 0}
+.tl-line{width:2px;background:#C8E6C9;flex:1}
+.tl-row:last-child .tl-line{display:none}
+.tl-text{font-size:15px;padding-top:1px;line-height:1.5}
+
+/* ===== PARTICIPANT LIST (vote / interested) ===== */
+.plist{display:flex;flex-direction:column;gap:10px}
+.plist-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.9);border-radius:12px;padding:12px;border:2.5px solid transparent;cursor:pointer;transition:.15s}
+.plist-item.sel{border-color:var(--green);background:#E8F5E9}
+.plist-item svg{width:48px;height:48px;border-radius:50%;flex-shrink:0}
+.plist-item .pname{font-size:15px;font-weight:700;color:var(--text)}
+.plist-item .pnick{font-size:12px;color:var(--mid)}
+.plist-item .pcheck{margin-left:auto;font-size:22px}
+
+/* ===== AUSATAS CARDS ===== */
+.aus-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.aus-card{background:linear-gradient(135deg,#E8F5E9,#F9FBE7);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.aus-kana{font-size:32px;font-weight:900;color:var(--green);min-width:36px;text-align:center}
+.aus-meaning{font-size:15px;font-weight:700;color:var(--text)}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--green);color:#fff;border-radius:30px;padding:12px 24px;font-size:15px;font-weight:700;
+  z-index:999;transition:.3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ===== UTILITY ===== */
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+.center{text-align:center}
+.sep{height:1px;background:#eee;margin:14px 0}
+.tag{display:inline-block;background:#E8F5E9;color:var(--green);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;margin:2px}
+.section-title{font-size:14px;font-weight:900;color:var(--mid);letter-spacing:.08em;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid #eee}
+.score-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.score-val{font-weight:700;color:var(--green)}
+.emoji-bg{text-align:center;font-size:48px;margin:12px 0}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="toast" id="toast"></div>
+
+<!-- ===== WELCOME ===== -->
+<section class="screen active" id="s-welcome">
+  <div class="fantasy-bg">
+    <svg style="position:absolute;bottom:28%;left:4%" viewBox="0 0 60 90" width="60"><polygon points="30,0 60,90 0,90" fill="#2D7A3A" opacity=".9"/><polygon points="30,20 55,80 5,80" fill="#4CAF50"/><rect x="25" y="75" width="10" height="15" fill="#8B6914"/></svg>
+    <svg style="position:absolute;bottom:28%;right:6%" viewBox="0 0 70 100" width="70"><polygon points="35,0 70,100 0,100" fill="#1B5E20" opacity=".85"/><polygon points="35,25 60,85 10,85" fill="#388E3C"/><rect x="29" y="82" width="12" height="18" fill="#6D4C41"/></svg>
+    <svg style="position:absolute;bottom:25%;right:20%" viewBox="0 0 50 75" width="50"><polygon points="25,0 50,75 0,75" fill="#2E7D32" opacity=".8"/><rect x="21" y="62" width="8" height="13" fill="#795548"/></svg>
+    <svg style="position:absolute;bottom:22%;right:35%;opacity:.5" viewBox="0 0 30 50" width="30"><path d="M15 50 Q15 30 15 10 Q5 25 0 40" fill="none" stroke="#87CEEB" stroke-width="3"/><path d="M15 50 Q15 30 15 10 Q25 25 30 38" fill="none" stroke="#87CEEB" stroke-width="2.5"/></svg>
+  </div>
+  <div class="content" style="justify-content:center;align-items:center;text-align:center">
+    <div style="background:rgba(255,255,255,.95);border-radius:24px;padding:30px 24px;box-shadow:0 8px 32px rgba(0,0,0,.2);max-width:340px;width:100%">
+      <div style="font-size:48px;margin-bottom:8px">🌿</div>
+      <h1 style="font-size:22px;font-weight:900;color:var(--green);line-height:1.4;margin-bottom:6px">AI婚活<br>サポートアプリ</h1>
+      <p style="font-size:14px;color:var(--mid);margin-bottom:24px;line-height:1.6">婚活BBQ 参加者専用</p>
+      <button class="btn btn-primary" onclick="showScreen('s-register')">はじめる</button>
+      <button class="btn btn-outline mt8" onclick="showOrgLogin()" style="margin-top:10px;font-size:14px;min-height:44px">主催者ログイン</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REGISTER ===== -->
+<section class="screen" id="s-register">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">参加者登録</div>
+      <div class="fg"><label class="flabel">本名（主催者のみ確認）</label><input class="finput" id="r-name" type="text" placeholder="山田 花子" autocomplete="name"></div>
+      <div class="fg"><label class="flabel">年齢</label><input class="finput" id="r-age" type="number" placeholder="30" min="20" max="60"></div>
+      <div class="fg">
+        <label class="flabel">性別</label>
+        <div class="choice-grid" id="r-gender-wrap">
+          <button class="choice-btn" data-val="male" onclick="pickChoice(this,'r-gender')">男性</button>
+          <button class="choice-btn" data-val="female" onclick="pickChoice(this,'r-gender')">女性</button>
+        </div>
+        <input type="hidden" id="r-gender">
+      </div>
+      <div class="fg"><label class="flabel">当日使うニックネーム</label><input class="finput" id="r-nick" type="text" placeholder="例：はなこ"></div>
+      <div class="sep"></div>
+      <div class="check-row"><input type="checkbox" id="c1"><label for="c1" id="c1-label"></label></div>
+      <div class="check-row"><input type="checkbox" id="c2"><label for="c2" id="c2-label"></label></div>
+      <div class="check-row"><input type="checkbox" id="c3"><label for="c3" id="c3-label"></label></div>
+      <button class="btn btn-primary mt16" onclick="submitRegister()">次へ（5つの質問）</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUESTIONS ===== -->
+<section class="screen" id="s-questions">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="step-label" id="q-step-label">質問 1 / 5</div>
+    <div class="prog-wrap"><div class="prog-bar" id="q-prog" style="width:20%"></div></div>
+    <div class="card" id="q-card">
+      <div class="card-title" id="q-title"></div>
+      <div id="q-body"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline btn-sm" id="q-back-btn" onclick="qBack()">戻る</button>
+      <button class="btn btn-primary btn-sm" onclick="qNext()">次へ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PERSONAL CARD ===== -->
+<section class="screen" id="s-pcard">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">あなたの\nパーソナルカード</div>
+      <div class="pcard" id="pcard-content"></div>
+      <p class="mt16" style="font-size:12px;color:var(--mid);text-align:center">このカードは主催者の花さんだけが確認できます</p>
+      <button class="btn btn-primary mt16" onclick="showScreen('s-face')">顔を選ぶ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FACE SELECTION ===== -->
+<section class="screen" id="s-face">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">あなたのキャラクターを\n選んでください</div>
+      <div class="avatar-grid" id="face-grid"></div>
+      <button class="btn btn-primary mt16" onclick="submitFace()">これで決定！</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GAME HOME ===== -->
+<section class="screen" id="s-home">
+  <div class="fantasy-bg">
+    <svg style="position:absolute;bottom:30%;left:2%" viewBox="0 0 60 90" width="55"><polygon points="30,0 60,90 0,90" fill="#2D7A3A"/><polygon points="30,18 55,80 5,80" fill="#4CAF50"/><rect x="25" y="75" width="10" height="15" fill="#795548"/></svg>
+    <svg style="position:absolute;bottom:28%;right:3%" viewBox="0 0 70 100" width="65"><polygon points="35,0 70,100 0,100" fill="#1B5E20"/><polygon points="35,25 62,88 8,88" fill="#388E3C"/><rect x="28" y="84" width="14" height="16" fill="#6D4C41"/></svg>
+    <svg style="position:absolute;bottom:22%;left:38%;opacity:.7" viewBox="0 0 40 60" width="38"><path d="M20 60 Q20 40 20 5 Q8 22 2 42" fill="none" stroke="#B3E5FC" stroke-width="4"/><path d="M20 60 Q20 40 20 5 Q32 20 38 38" fill="none" stroke="#B3E5FC" stroke-width="3"/></svg>
+  </div>
+  <div style="position:relative;z-index:1;padding:12px">
+    <div class="hdr" id="home-hdr">
+      <div class="hdr-avatar" id="home-avatar"></div>
+      <div><div class="hdr-nick" id="home-nick"></div><div class="hdr-name" id="home-event">婚活BBQ</div></div>
+    </div>
+  </div>
+  <div class="game-home">
+    <div class="char-wrap" id="home-char"></div>
+    <div class="game-btn-grid">
+      <button class="gbtn quest" onclick="goKeyword('スタート')"><div class="icon">📋</div>クエスト</button>
+      <button class="gbtn status" onclick="showScreen('s-status')"><div class="icon">📊</div>ステータス</button>
+      <button class="gbtn save" onclick="saveData()"><div class="icon">💾</div>セーブ</button>
+      <button class="gbtn settings" onclick="showScreen('s-settings')"><div class="icon">⚙️</div>せってい</button>
+    </div>
+    <div class="kw-bar">
+      <input class="kw-input" id="kw-input" placeholder="キーワードを入力…" onkeydown="if(event.key==='Enter')goKeyword()">
+      <button class="kw-btn" onclick="goKeyword()">GO</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RULES (スタート) ===== -->
+<section class="screen" id="s-rules">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">📋 大切なルール</div>
+      <div id="rules-list"></div>
+      <button class="btn btn-primary mt16" onclick="markDone('rules');showScreen('s-home')">理解しました</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STORY (87) ===== -->
+<section class="screen" id="s-story">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">🌸 花さんのこと</div>
+      <div id="story-video-wrap"></div>
+      <div class="story-step" id="story-text"></div>
+      <div class="story-nav" id="story-nav"></div>
+      <div class="btn-row mt16">
+        <button class="btn btn-outline btn-sm" id="story-prev" onclick="storyPrev()">◀ 前へ</button>
+        <button class="btn btn-primary btn-sm" id="story-next" onclick="storyNext()">次へ ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SELF-INTRO VOTE ===== -->
+<section class="screen" id="s-vote">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">🗳️ 自己紹介\n投票</div>
+      <p class="card-body">一番印象に残った人に\n投票してください\n（自分には投票できません）</p>
+      <div class="plist mt16" id="vote-list"></div>
+      <button class="btn btn-primary mt16" id="vote-btn" onclick="submitVote()">投票する</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CANDLE (ろうそく) ===== -->
+<section class="screen" id="s-candle">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="step-label" id="c-step-label">振り返り 1 / 5</div>
+    <div class="prog-wrap"><div class="prog-bar" id="c-prog" style="width:20%"></div></div>
+    <div class="card" id="c-card">
+      <div class="card-title" id="c-title">🕯️ ろうそく振り返り</div>
+      <div id="c-body"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline btn-sm" onclick="cBack()">戻る</button>
+      <button class="btn btn-primary btn-sm" onclick="cNext()">次へ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CANDLE RESULT ===== -->
+<section class="screen" id="s-candle-result">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">🕯️ あなたの結果</div>
+      <div class="radar-wrap">
+        <canvas id="radar-canvas" width="260" height="260"></canvas>
+      </div>
+      <div id="candle-summary"></div>
+      <button class="btn btn-primary mt16" onclick="showScreen('s-home')">ホームへ戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MEAL ===== -->
+<section class="screen" id="s-meal">
+  <div class="fantasy-bg"></div>
+  <div class="content" style="align-items:center;justify-content:center;text-align:center">
+    <div class="card" style="max-width:340px">
+      <div class="emoji-bg">🍖🔥</div>
+      <div class="card-title">食事タイム！</div>
+      <p class="card-body">みんなで食べましょう\nリラックスして話しかけてみてね</p>
+      <div class="timer-circle mt16" id="meal-timer"><div class="timer-num" id="meal-num">20:00</div></div>
+      <button class="btn btn-primary mt16" onclick="startMealTimer()">タイマースタート</button>
+      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AUSATAS ===== -->
+<section class="screen" id="s-ausatas">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">アウサタス</div>
+      <div class="aus-cards" id="aus-cards"></div>
+      <div class="sep"></div>
+      <div class="section-title">会話のきっかけ</div>
+      <div id="starter-text" style="font-size:15px;line-height:1.9;color:var(--text);white-space:pre-line"></div>
+      <button class="btn btn-outline btn-sm mt8" onclick="nextStarter()">別のきっかけ</button>
+      <div class="sep"></div>
+      <div class="section-title">3分タイマー</div>
+      <div class="timer-circle" id="aus-timer"><div class="timer-num" id="aus-num">3:00</div></div>
+      <div class="btn-row mt8">
+        <button class="btn btn-primary btn-sm" id="aus-start-btn" onclick="startAusTimer()">スタート</button>
+        <button class="btn btn-outline btn-sm" onclick="resetAusTimer()">リセット</button>
+      </div>
+      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FREE TIME + INTERESTED ===== -->
+<section class="screen" id="s-free">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">🌸 フリータイム</div>
+      <div class="timer-circle" id="free-timer"><div class="timer-num" id="free-num">20:00</div></div>
+      <button class="btn btn-primary mt8" onclick="startFreeTimer()">タイマースタート</button>
+      <div class="sep"></div>
+      <div class="card-title" style="font-size:16px;margin-bottom:8px">気になった人を\n1人だけ選んでください</div>
+      <p style="font-size:12px;color:var(--mid);margin-bottom:12px">他の参加者には見えません\n花さんだけが確認します</p>
+      <div class="plist" id="interested-list"></div>
+      <button class="btn btn-primary mt16" id="interested-btn" onclick="submitInterested()">花さんに伝える</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CLEANUP ===== -->
+<section class="screen" id="s-cleanup">
+  <div class="fantasy-bg"></div>
+  <div class="content" style="align-items:center;justify-content:center;text-align:center">
+    <div class="card" style="max-width:340px">
+      <div class="emoji-bg">🧹</div>
+      <div class="card-title">片付けの時間です</div>
+      <p class="card-body">みんなで協力して\nきれいにしましょう\n約10分です</p>
+      <div class="timer-circle mt16" id="cleanup-timer"><div class="timer-num" id="cleanup-num">10:00</div></div>
+      <button class="btn btn-primary mt16" onclick="startCleanupTimer()">タイマースタート</button>
+      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BBQ SUMMARY ===== -->
+<section class="screen" id="s-bbq">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="step-label" id="b-step-label">まとめ 1 / 9</div>
+    <div class="prog-wrap"><div class="prog-bar" id="b-prog" style="width:11%"></div></div>
+    <div class="card" id="b-card">
+      <div class="card-title" id="b-title">🌟 まとめの質問</div>
+      <div id="b-body"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline btn-sm" onclick="bBack()">戻る</button>
+      <button class="btn btn-primary btn-sm" onclick="bNext()">次へ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BBQ RESULT ===== -->
+<section class="screen" id="s-bbq-result">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">🌟 今日のあなた</div>
+      <div id="bbq-result-body"></div>
+      <button class="btn btn-primary mt16" onclick="showScreen('s-video')">思い出動画を見る</button>
+      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MEMORY VIDEO ===== -->
+<section class="screen" id="s-video">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">📸 思い出動画</div>
+      <div class="video-warn">⚠️ この動画は1度だけ再生できます\n録画・SNS投稿は禁止です\n（録画や別スマホでの撮影を完全に技術だけで防ぐことはできません。モラルの問題として禁止しています）</div>
+      <div id="video-content"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== POST-EVENT CHAT ===== -->
+<section class="screen" id="s-chat">
+  <div style="background:linear-gradient(180deg,var(--green) 0%,#1B5E20 100%);padding:14px 16px;display:flex;align-items:center;gap:10px;position:relative;z-index:1">
+    <div style="width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">🌿</div>
+    <div style="color:#fff;font-weight:700;font-size:16px">花さんBot</div>
+    <button onclick="showScreen('s-home')" style="margin-left:auto;background:transparent;border:none;color:rgba(255,255,255,.8);font-size:22px;cursor:pointer">←</button>
+  </div>
+  <div style="flex:1;overflow-y:auto;background:#E8F5E9;padding:12px;display:flex;flex-direction:column;gap:10px" id="chat-area"></div>
+  <div id="chat-choices-area" style="background:#fff;padding:12px;border-top:1px solid #eee"></div>
+  <div style="background:#fff;padding:12px;border-top:1px solid #eee;display:flex;gap:8px">
+    <input style="flex:1;padding:12px;border:2px solid #ddd;border-radius:30px;font-size:16px;font-family:inherit" id="chat-free-input" placeholder="自由に話しかける…">
+    <button style="background:var(--green);color:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:20px;cursor:pointer" onclick="chatFreeInput()">↑</button>
+  </div>
+  <div style="background:#fff;padding:8px 12px;border-top:1px solid #eee;text-align:center">
+    <button onclick="stopMessages()" style="background:transparent;border:none;color:var(--mid);font-size:12px;cursor:pointer;text-decoration:underline">メッセージの受け取りを止める</button>
+  </div>
+</section>
+
+<!-- ===== STATUS ===== -->
+<section class="screen" id="s-status">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">📊 ステータス</div>
+      <div id="status-body"></div>
+      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SETTINGS ===== -->
+<section class="screen" id="s-settings">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">⚙️ せってい</div>
+      <div class="section-title">フリータイム時間</div>
+      <div class="btn-row" id="free-time-sel">
+        <button class="choice-btn" onclick="setFreeTime(10,this)">10分</button>
+        <button class="choice-btn sel" onclick="setFreeTime(20,this)">20分</button>
+        <button class="choice-btn" onclick="setFreeTime(30,this)">30分</button>
+      </div>
+      <div class="sep"></div>
+      <div id="time-summary" class="card-body" style="font-size:13px"></div>
+      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home')">閉じる</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ORG LOGIN ===== -->
+<section class="screen" id="s-org-login">
+  <div class="fantasy-bg"></div>
+  <div class="content" style="justify-content:center;align-items:center">
+    <div class="card" style="max-width:320px">
+      <div class="card-title">🌿 主催者ログイン</div>
+      <div class="fg"><label class="flabel">パスコード</label><input class="finput" id="org-pass" type="password" placeholder="••••" inputmode="numeric"></div>
+      <button class="btn btn-primary" onclick="orgLogin()">ログイン</button>
+      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-welcome')">戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ORGANIZER DASHBOARD ===== -->
+<section class="screen" id="s-org">
+  <div style="background:var(--green);padding:14px 16px;position:relative;z-index:1;display:flex;align-items:center;gap:10px">
+    <span style="color:#fff;font-size:20px">🌿</span>
+    <span style="color:#fff;font-weight:900;font-size:16px">主催者ダッシュボード</span>
+    <button onclick="showScreen('s-welcome')" style="margin-left:auto;background:transparent;border:none;color:rgba(255,255,255,.8);font-size:14px;cursor:pointer">ログアウト</button>
+  </div>
+  <div style="overflow-y:auto;flex:1;background:#F5F5F5;padding:12px">
+    <div id="org-tabs" style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px">
+      <button class="org-tab active" data-tab="participants" onclick="switchOrgTab(this)">参加者</button>
+      <button class="org-tab" data-tab="votes" onclick="switchOrgTab(this)">投票</button>
+      <button class="org-tab" data-tab="interested" onclick="switchOrgTab(this)">気になった</button>
+      <button class="org-tab" data-tab="bbq" onclick="switchOrgTab(this)">まとめ</button>
+      <button class="org-tab" data-tab="photo" onclick="switchOrgTab(this)">写真</button>
+      <button class="org-tab" data-tab="chat" onclick="switchOrgTab(this)">配信</button>
+    </div>
+    <div id="org-content"></div>
+  </div>
+</section>
+
+</div><!-- #app -->
+
+<script src="config.js"></script>
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const S = {
+  user: null,       // current user object
+  step: {},         // progress flags: {rules:true, story:true, ...}
+  qIdx: 0,          // question index
+  cIdx: 0,          // candle index
+  bIdx: 0,          // bbq index
+  storyIdx: 0,
+  starterIdx: 0,
+  ausInterval: null,
+  mealInterval: null,
+  freeInterval: null,
+  cleanupInterval: null,
+  ausSeconds: 0,
+  mealSeconds: 0,
+  freeSeconds: 0,
+  cleanupSeconds: 0,
+  videoPlayed: false,
+  chatIdx: 0,
+  activeChatPattern: null,
+  freeTime: 20,     // minutes
+  answers: {},      // question answers
+  candleAnswers: {},
+  bbqAnswers: {},
+  selectedFace: null,
+  selectedGender: null,
+  vote: null,
+  interested: null,
+  msgStopped: false,
+};
+
+// ============================================================
+// AVATARS (SVG-based original anime characters)
+// ============================================================
+function makeAvatar(hairColor, eyeColor, hairstyle, skin='#FFDAB9', bodyColor='#4a90d9') {
+  const hair = {
+    short: `<path d="M25 35 Q30 10 50 12 Q70 10 75 35 Q72 20 50 18 Q28 20 25 35Z" fill="${hairColor}"/>`,
+    long:  `<path d="M22 35 Q25 8 50 10 Q75 8 78 35 Q76 50 74 70 Q70 20 50 18 Q30 20 26 70 Q24 50 22 35Z" fill="${hairColor}"/>`,
+    spiky: `<path d="M28 38 Q30 12 50 14 Q70 12 72 38 M50 14 L45 2 L50 16 M50 14 L60 4 L62 18" fill="${hairColor}" stroke="${hairColor}" stroke-width="1"/>`,
+    twin:  `<path d="M24 35 Q27 10 50 12 Q73 10 76 35 Q73 22 50 20 Q27 22 24 35Z" fill="${hairColor}"/><ellipse cx="22" cy="62" rx="8" ry="16" fill="${hairColor}"/><ellipse cx="78" cy="62" rx="8" ry="16" fill="${hairColor}"/>`,
+    bob:   `<path d="M24 42 Q25 10 50 12 Q75 10 76 42 Q73 55 50 56 Q27 55 24 42Z" fill="${hairColor}"/>`,
+    wave:  `<path d="M23 38 Q27 10 50 12 Q73 10 77 38 Q75 55 72 65 Q65 20 50 18 Q35 20 28 65 Q25 55 23 38Z" fill="${hairColor}"/>`,
+  }[hairstyle] || `<path d="M26 36 Q28 12 50 13 Q72 12 74 36 Q71 22 50 20 Q29 22 26 36Z" fill="${hairColor}"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" r="48" fill="#D4F1D4"/>
+<ellipse cx="50" cy="78" rx="26" ry="16" fill="${bodyColor}" opacity=".9"/>
+${hair}
+<ellipse cx="50" cy="52" rx="18" ry="22" fill="${skin}"/>
+<ellipse cx="43" cy="50" rx="5" ry="5.5" fill="white"/><ellipse cx="57" cy="50" rx="5" ry="5.5" fill="white"/>
+<circle cx="43" cy="51" r="3.2" fill="${eyeColor}"/><circle cx="57" cy="51" r="3.2" fill="${eyeColor}"/>
+<circle cx="43" cy="51" r="1.8" fill="#111"/><circle cx="57" cy="51" r="1.8" fill="#111"/>
+<circle cx="44.5" cy="49.5" r="1" fill="white"/><circle cx="58.5" cy="49.5" r="1" fill="white"/>
+<path d="M39 44 Q43 42.5 47 44" stroke="${hairColor}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M53 44 Q57 42.5 61 44" stroke="${hairColor}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<circle cx="50" cy="58" r="1.2" fill="${skin}" stroke="#FFB3BA" stroke-width=".8"/>
+<path d="M46 63 Q50 66.5 54 63" stroke="#E91E63" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<ellipse cx="38.5" cy="58.5" rx="4.5" ry="2.5" fill="#FFB3BA" opacity=".5"/>
+<ellipse cx="61.5" cy="58.5" rx="4.5" ry="2.5" fill="#FFB3BA" opacity=".5"/>
+</svg>`;
+}
+
+const FACES_M = [
+  {svg: makeAvatar('#1A1A2E','#2196F3','short','#FFDAB9','#1565C0'), label:'けんた'},
+  {svg: makeAvatar('#8B4513','#4CAF50','spiky','#F5CBA7','#2E7D32'), label:'たくや'},
+  {svg: makeAvatar('#DAA520','#795548','short','#FFDAB9','#4527A0'), label:'こうへい'},
+  {svg: makeAvatar('#708090','#607D8B','short','#DEB887','#37474F'), label:'まさき'},
+  {svg: makeAvatar('#8B0000','#FF5722','spiky','#FFDAB9','#B71C1C'), label:'りょう'},
+  {svg: makeAvatar('#000080','#9C27B0','short','#F5CBA7','#1A237E'), label:'だいき'},
+  {svg: makeAvatar('#A0522D','#009688','wave','#FFDAB9','#00695C'), label:'ゆうき'},
+  {svg: makeAvatar('#F5F5F5','#3F51B5','short','#FAEBD7','#283593'), label:'しょうた'},
+  {svg: makeAvatar('#2F4F4F','#E91E63','short','#F5CBA7','#880E4F'), label:'かずき'},
+  {svg: makeAvatar('#FF8C00','#009688','spiky','#FFDAB9','#006064'), label:'なおき'},
+];
+const FACES_F = [
+  {svg: makeAvatar('#1A1A2E','#E91E63','long','#FFDAB9','#C2185B'), label:'さくら'},
+  {svg: makeAvatar('#FF69B4','#9C27B0','twin','#FAEBD7','#6A1B9A'), label:'ももか'},
+  {svg: makeAvatar('#8B4513','#4CAF50','wave','#F5CBA7','#2E7D32'), label:'あやか'},
+  {svg: makeAvatar('#FFD700','#2196F3','long','#FFDAB9','#1565C0'), label:'はるか'},
+  {svg: makeAvatar('#DC143C','#388E3C','bob','#FFDAB9','#1B5E20'), label:'みずき'},
+  {svg: makeAvatar('#C0C0C0','#FF5722','long','#FAEBD7','#BF360C'), label:'ゆいな'},
+  {svg: makeAvatar('#2E8B57','#F44336','bob','#FFDAB9','#B71C1C'), label:'りな'},
+  {svg: makeAvatar('#D2B48C','#7B1FA2','wave','#FFDAB9','#4A148C'), label:'なな'},
+  {svg: makeAvatar('#9400D3','#00BCD4','long','#FAEBD7','#006064'), label:'ちひろ'},
+  {svg: makeAvatar('#FF6347','#4CAF50','twin','#FFDAB9','#1B5E20'), label:'まい'},
+];
+
+// ============================================================
+// DUMMY PARTICIPANTS (for demo)
+// ============================================================
+const DUMMY = [
+  {id:'d1',name:'田中 一郎',nick:'いちろう',age:32,gender:'male',face:0},
+  {id:'d2',name:'鈴木 花子',nick:'はなこ',age:28,gender:'female',face:0},
+  {id:'d3',name:'佐藤 二郎',nick:'じろう',age:35,gender:'male',face:1},
+  {id:'d4',name:'高橋 美咲',nick:'みさき',age:30,gender:'female',face:1},
+  {id:'d5',name:'渡辺 三郎',nick:'さぶろう',age:33,gender:'male',face:2},
+  {id:'d6',name:'伊藤 ゆき',nick:'ゆき',age:29,gender:'female',face:2},
+  {id:'d7',name:'中村 四郎',nick:'しろう',age:34,gender:'male',face:3},
+  {id:'d8',name:'山田 えみ',nick:'えみ',age:31,gender:'female',face:3},
+  {id:'d9',name:'小林 五郎',nick:'ごろう',age:36,gender:'male',face:4},
+  {id:'d10',name:'加藤 あい',nick:'あい',age:27,gender:'female',face:4},
+];
+
+// ============================================================
+// UTILS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el){el.classList.add('active');el.scrollTop=0;}
+}
+function toast(msg,ms=2000){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),ms);
+}
+function save(){localStorage.setItem('bbq_state',JSON.stringify({user:S.user,step:S.step,answers:S.answers,candleAnswers:S.candleAnswers,bbqAnswers:S.bbqAnswers,selectedFace:S.selectedFace,vote:S.vote,interested:S.interested,videoPlayed:S.videoPlayed,msgStopped:S.msgStopped,freeTime:S.freeTime}));}
+function saveData(){save();toast('セーブしました！');}
+function loadState(){
+  const d=localStorage.getItem('bbq_state');
+  if(!d)return false;
+  const o=JSON.parse(d);
+  Object.assign(S,o);
+  return !!S.user;
+}
+function fmt(s){const m=Math.floor(s/60),sec=s%60;return `${m}:${String(sec).padStart(2,'0')}`;}
+function pickChoice(btn,hid){
+  btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById(hid).value=btn.dataset.val||btn.textContent;
+}
+function getParticipants(){
+  const all=JSON.parse(localStorage.getItem('bbq_all')||'[]');
+  DUMMY.forEach(d=>{if(!all.find(a=>a.id===d.id))all.push(d);});
+  return all;
+}
+function saveParticipant(u){
+  let all=getParticipants();
+  const idx=all.findIndex(a=>a.id===u.id);
+  if(idx>=0)all[idx]=u; else all.push(u);
+  localStorage.setItem('bbq_all',JSON.stringify(all));
+}
+function avatarSVG(p){
+  const faces=p.gender==='female'?FACES_F:FACES_M;
+  const idx=Math.min(p.face||0,faces.length-1);
+  return faces[idx].svg;
+}
+
+// ============================================================
+// REGISTER
+// ============================================================
+function initRegister(){
+  document.getElementById('c1-label').textContent=CONFIG.consent.dataUse;
+  document.getElementById('c2-label').textContent=CONFIG.consent.photoUse;
+  document.getElementById('c3-label').textContent=CONFIG.consent.messageOk;
+}
+function submitRegister(){
+  const name=document.getElementById('r-name').value.trim();
+  const age=parseInt(document.getElementById('r-age').value)||0;
+  const gender=document.getElementById('r-gender').value;
+  const nick=document.getElementById('r-nick').value.trim();
+  const c1=document.getElementById('c1').checked;
+  const c2=document.getElementById('c2').checked;
+  if(!name){toast('本名を入力してください');return;}
+  if(!age){toast('年齢を入力してください');return;}
+  if(!gender){toast('性別を選択してください');return;}
+  if(!nick){toast('ニックネームを入力してください');return;}
+  if(!c1||!c2){toast('同意が必要な項目があります');return;}
+  S.user={id:'u_'+Date.now(),name,age,gender,nick,face:0,consent:{data:c1,photo:c2,msg:document.getElementById('c3').checked}};
+  S.qIdx=0;
+  saveParticipant(S.user);
+  save();
+  initQuestions();
+  showScreen('s-questions');
+}
+
+// ============================================================
+// QUESTIONS
+// ============================================================
+function initQuestions(){renderQ();}
+function renderQ(){
+  const q=CONFIG.registrationQuestions[S.qIdx];
+  document.getElementById('q-step-label').textContent=`質問 ${S.qIdx+1} / ${CONFIG.registrationQuestions.length}`;
+  document.getElementById('q-prog').style.width=`${((S.qIdx+1)/CONFIG.registrationQuestions.length)*100}%`;
+  document.getElementById('q-title').textContent=q.text;
+  document.getElementById('q-back-btn').style.display=S.qIdx===0?'none':'block';
+  const body=document.getElementById('q-body');
+  if(q.type==='text'){
+    body.innerHTML=`<textarea class="finput" id="qa" rows="4" placeholder="${q.placeholder||''}" style="resize:none">${S.answers[q.id]||''}</textarea>`;
+  } else {
+    body.innerHTML=`<div class="choice-grid">${q.options.map((o,i)=>`<button class="choice-btn${S.answers[q.id]===o?' sel':''}" onclick="pickQ('${o}',this)">${o}</button>`).join('')}</div>`;
+  }
+}
+function pickQ(val,btn){
+  btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  S.answers[CONFIG.registrationQuestions[S.qIdx].id]=val;
+}
+function qNext(){
+  const q=CONFIG.registrationQuestions[S.qIdx];
+  if(q.type==='text'){
+    const v=document.getElementById('qa')?.value.trim();
+    if(v!==undefined)S.answers[q.id]=v;
+  }
+  if(!S.answers[q.id]&&q.type!=='text'){toast('選択してください');return;}
+  S.qIdx++;
+  if(S.qIdx>=CONFIG.registrationQuestions.length){buildPCard();showScreen('s-pcard');}
+  else renderQ();
+  save();
+}
+function qBack(){if(S.qIdx>0){S.qIdx--;renderQ();}}
+
+// ============================================================
+// PERSONAL CARD
+// ============================================================
+function buildPCard(){
+  const a=S.answers;
+  const summary=`✨ 理想の相手：${a.q1||'—'}\n\n💭 今の悩み：${a.q2||'—'}\n\n💑 恋愛歴：${a.q3||'—'}\n\n👨‍👩‍👦 親からの言葉：${a.q4||'—'}\n\n🏡 描く結婚生活：${a.q5||'—'}`;
+  document.getElementById('pcard-content').innerHTML=`
+<div class="pcard-name">${S.user.nick} さん</div>
+<div class="pcard-tag">${S.user.age}歳 / ${S.user.gender==='male'?'男性':'女性'}</div>
+<div class="pcard-body">${summary.replace(/\n/g,'<br>')}</div>`;
+}
+
+// ============================================================
+// FACE SELECTION
+// ============================================================
+function initFaceGrid(){
+  const faces=S.user.gender==='female'?FACES_F:FACES_M;
+  const grid=document.getElementById('face-grid');
+  grid.innerHTML=faces.map((f,i)=>`<div class="av-item${S.selectedFace===i?' sel':''}" onclick="selectFace(${i},this)">${f.svg}<span>${f.label}</span></div>`).join('');
+}
+function selectFace(i,el){
+  S.selectedFace=i;
+  document.querySelectorAll('.av-item').forEach(a=>a.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function submitFace(){
+  if(S.selectedFace===null){toast('顔を選んでください');return;}
+  S.user.face=S.selectedFace;
+  saveParticipant(S.user);
+  save();
+  initHome();
+  showScreen('s-home');
+}
+
+// ============================================================
+// HOME
+// ============================================================
+function initHome(){
+  const faces=S.user.gender==='female'?FACES_F:FACES_M;
+  const idx=Math.min(S.user.face||0,faces.length-1);
+  document.getElementById('home-nick').textContent=S.user.nick+'さん';
+  document.getElementById('home-event').textContent=CONFIG.event.name;
+  document.getElementById('home-avatar').innerHTML=faces[idx].svg;
+  document.getElementById('home-char').innerHTML=`<svg viewBox="0 0 100 140" width="130">${faces[idx].svg.replace('viewBox="0 0 100 100"','').replace('<svg ','<g ').replace('</svg>','</g>')}</svg>`;
+  // actually use the face svg scaled
+  document.getElementById('home-char').innerHTML=`<div style="width:120px;height:120px;border-radius:50%;border:4px solid rgba(255,255,255,.8);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3)">${faces[idx].svg}</div>`;
+}
+
+// ============================================================
+// KEYWORD ROUTING
+// ============================================================
+function goKeyword(kw){
+  const val=(kw||document.getElementById('kw-input').value).trim();
+  document.getElementById('kw-input').value='';
+  const map={
+    'スタート':initRules,'スタート':initRules,
+    '87':initStory,
+    'ろうそく':initCandle,'ロウソク':initCandle,'キャンドル':initCandle,
+    'アウサタス':initAusatas,'あうさたす':initAusatas,
+    'BBQ':initBBQ,'bbq':initBBQ,'バーベキュー':initBBQ,'ばーべきゅー':initBBQ,
+    '自己紹介':()=>initVote(),'投票':()=>initVote(),
+    '食事':()=>showScreen('s-meal'),'ご飯':()=>showScreen('s-meal'),
+    'フリー':()=>{initFree();showScreen('s-free');},'フリータイム':()=>{initFree();showScreen('s-free');},
+    '片付け':()=>showScreen('s-cleanup'),'かたづけ':()=>showScreen('s-cleanup'),
+  };
+  const fn=map[val];
+  if(fn){fn();} else {toast('キーワードが見つかりません');}
+}
+function markDone(key){S.step[key]=true;save();}
+
+// ============================================================
+// RULES
+// ============================================================
+function initRules(){
+  document.getElementById('rules-list').innerHTML=CONFIG.rules.map(r=>`<div class="rule-item">${r.replace(/\n/g,'<br>')}</div>`).join('');
+  showScreen('s-rules');
+}
+
+// ============================================================
+// STORY (87)
+// ============================================================
+function initStory(){
+  S.storyIdx=0;
+  renderStory();
+  showScreen('s-story');
+}
+function renderStory(){
+  const steps=CONFIG.story.script;
+  const i=S.storyIdx;
+  document.getElementById('story-text').textContent=steps[i];
+  const nav=document.getElementById('story-nav');
+  nav.innerHTML=steps.map((_,j)=>`<div class="story-dot${j===i?' active':''}" onclick="storyGo(${j})"></div>`).join('');
+  document.getElementById('story-prev').style.display=i===0?'none':'block';
+  document.getElementById('story-next').textContent=i===steps.length-1?'閉じる':'次へ ▶';
+  const vw=document.getElementById('story-video-wrap');
+  if(CONFIG.story.videoUrl){
+    vw.innerHTML=`<video src="${CONFIG.story.videoUrl}" controls style="width:100%;border-radius:12px"></video>`;
+  } else {
+    vw.innerHTML=`<div style="background:#E8F5E9;border-radius:12px;padding:20px;text-align:center;margin-bottom:12px"><div style="font-size:36px">🎬</div><div style="font-size:13px;color:var(--mid)">動画URLを config.js → story.videoUrl に設定してください</div></div>`;
+  }
+}
+function storyNext(){
+  if(S.storyIdx<CONFIG.story.script.length-1){S.storyIdx++;renderStory();}
+  else{markDone('story');showScreen('s-home');}
+}
+function storyPrev(){if(S.storyIdx>0){S.storyIdx--;renderStory();}}
+function storyGo(i){S.storyIdx=i;renderStory();}
+
+// ============================================================
+// VOTE
+// ============================================================
+function initVote(){
+  const others=getParticipants().filter(p=>p.id!==S.user?.id);
+  document.getElementById('vote-list').innerHTML=others.map(p=>`
+<div class="plist-item${S.vote===p.id?' sel':''}" id="v-${p.id}" onclick="selectVote('${p.id}',this)">
+  <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0">${avatarSVG(p)}</div>
+  <div><div class="pname">${p.nick}</div></div>
+  <span class="pcheck">${S.vote===p.id?'✅':''}</span>
+</div>`).join('');
+  showScreen('s-vote');
+}
+function selectVote(id,el){
+  S.vote=id;
+  document.querySelectorAll('.plist-item').forEach(i=>{i.classList.remove('sel');i.querySelector('.pcheck').textContent='';});
+  el.classList.add('sel');el.querySelector('.pcheck').textContent='✅';
+}
+function submitVote(){
+  if(!S.vote){toast('投票先を選んでください');return;}
+  let votes=JSON.parse(localStorage.getItem('bbq_votes')||'{}');
+  if(S.user)votes[S.user.id]=S.vote;
+  localStorage.setItem('bbq_votes',JSON.stringify(votes));
+  save();
+  toast('投票しました！');
+  setTimeout(()=>showScreen('s-home'),1200);
+}
+
+// ============================================================
+// CANDLE
+// ============================================================
+function initCandle(){S.cIdx=0;renderCandle();showScreen('s-candle');}
+function renderCandle(){
+  const q=CONFIG.candleQuestions[S.cIdx];
+  document.getElementById('c-step-label').textContent=`振り返り ${S.cIdx+1} / ${CONFIG.candleQuestions.length}`;
+  document.getElementById('c-prog').style.width=`${((S.cIdx+1)/CONFIG.candleQuestions.length)*100}%`;
+  document.getElementById('c-title').textContent='🕯️ ろうそく振り返り';
+  const body=document.getElementById('c-body');
+  document.querySelector('#c-card .card-title').textContent=q.text;
+  if(q.type==='scale3'){
+    body.innerHTML=`<div class="choice-grid">${q.options.map((o,i)=>`<button class="choice-btn${S.candleAnswers[q.id]===o?' sel':''}" onclick="pickCandle('${o}',this)">${o}</button>`).join('')}</div>`;
+  } else {
+    body.innerHTML=`<textarea class="finput" id="ca" rows="3" placeholder="${q.placeholder||''}" style="resize:none">${S.candleAnswers[q.id]||''}</textarea>`;
+  }
+}
+function pickCandle(v,btn){
+  btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  S.candleAnswers[CONFIG.candleQuestions[S.cIdx].id]=v;
+}
+function cNext(){
+  const q=CONFIG.candleQuestions[S.cIdx];
+  if(q.type==='text'){const v=document.getElementById('ca')?.value.trim();if(v!==undefined)S.candleAnswers[q.id]=v;}
+  S.cIdx++;
+  if(S.cIdx>=CONFIG.candleQuestions.length){save();showCandleResult();}
+  else{renderCandle();save();}
+}
+function cBack(){if(S.cIdx>0){S.cIdx--;renderCandle();}}
+function showCandleResult(){
+  const scores={自己表現力:70,ヒアリング力:60,受容力:65,バランス力:55,説得性:50};
+  const c=S.candleAnswers;
+  if(c.c1==='言えた')scores['自己表現力']=90;else if(c.c1==='言えなかった')scores['自己表現力']=40;
+  if(c.c2==='言えた')scores['自己表現力']=(scores['自己表現力']+90)/2;
+  if(c.c3==='受け止めた')scores['受容力']=90;else if(c.c3==='難しかった')scores['受容力']=40;
+  if(c.c4==='していない')scores['バランス力']=90;else if(c.c4==='してしまった')scores['バランス力']=40;
+  drawRadar(scores);
+  const total=Math.round(Object.values(scores).reduce((a,b)=>a+b,0)/Object.values(scores).length);
+  const msgs={
+    high:'コミュニケーションのバランスがとても取れています\nチームをまとめる力があります',
+    mid:'ほとんどの場面でしっかり関われていました\n少しずつ自分の意見も出していきましょう',
+    low:'今日の気づきが次のステップへの第一歩です\n焦らず自分のペースで成長していきましょう',
+  };
+  document.getElementById('candle-summary').innerHTML=`
+<div style="text-align:center"><div class="radar-score">${total}点</div><div class="radar-label">トータルスコア</div></div>
+<div style="margin-top:16px;padding:14px;background:#E8F5E9;border-radius:12px;font-size:14px;line-height:1.9;white-space:pre-line">${total>=75?msgs.high:total>=55?msgs.mid:msgs.low}</div>`;
+  showScreen('s-candle-result');
+}
+function drawRadar(scores){
+  const canvas=document.getElementById('radar-canvas');
+  const ctx=canvas.getContext('2d');
+  const cx=130,cy=130,r=90;
+  const axes=CONFIG.candleAxes;
+  const vals=axes.map(a=>scores[a]||60);
+  ctx.clearRect(0,0,260,260);
+  // grid
+  for(let g=1;g<=5;g++){
+    ctx.beginPath();
+    axes.forEach((a,i)=>{const ang=-Math.PI/2+(2*Math.PI/axes.length)*i;const rr=r*g/5;i===0?ctx.moveTo(cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr):ctx.lineTo(cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr);});
+    ctx.closePath();ctx.strokeStyle='rgba(0,0,0,.1)';ctx.stroke();
+  }
+  // spokes
+  axes.forEach((_,i)=>{const ang=-Math.PI/2+(2*Math.PI/axes.length)*i;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r);ctx.strokeStyle='rgba(0,0,0,.12)';ctx.stroke();});
+  // data
+  ctx.beginPath();
+  vals.forEach((v,i)=>{const ang=-Math.PI/2+(2*Math.PI/vals.length)*i;const rv=r*v/100;i===0?ctx.moveTo(cx+Math.cos(ang)*rv,cy+Math.sin(ang)*rv):ctx.lineTo(cx+Math.cos(ang)*rv,cy+Math.sin(ang)*rv);});
+  ctx.closePath();ctx.fillStyle='rgba(76,175,80,.35)';ctx.fill();ctx.strokeStyle='#2D7A3A';ctx.lineWidth=2.5;ctx.stroke();
+  // labels
+  ctx.fillStyle='#1A1A1A';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  axes.forEach((a,i)=>{const ang=-Math.PI/2+(2*Math.PI/axes.length)*i;const lx=cx+Math.cos(ang)*(r+18);const ly=cy+Math.sin(ang)*(r+18);ctx.fillText(a,lx,ly+4);});
+}
+
+// ============================================================
+// MEAL TIMER
+// ============================================================
+function startMealTimer(){
+  if(S.mealInterval)return;
+  S.mealSeconds=CONFIG.timing.meal*60;
+  S.mealInterval=setInterval(()=>{
+    S.mealSeconds--;
+    document.getElementById('meal-num').textContent=fmt(S.mealSeconds);
+    if(S.mealSeconds<=0){clearInterval(S.mealInterval);S.mealInterval=null;toast('食事タイム終了！');}
+  },1000);
+}
+
+// ============================================================
+// AUSATAS
+// ============================================================
+function initAusatas(){
+  const cards=document.getElementById('aus-cards');
+  cards.innerHTML=CONFIG.ausatas.words.map(w=>`<div class="aus-card"><div class="aus-kana">${w.word}</div><div class="aus-meaning">${w.meaning}</div></div>`).join('');
+  S.starterIdx=0;
+  renderStarter();
+  resetAusTimer();
+  showScreen('s-ausatas');
+}
+function renderStarter(){document.getElementById('starter-text').textContent=CONFIG.ausatas.starters[S.starterIdx];}
+function nextStarter(){S.starterIdx=(S.starterIdx+1)%CONFIG.ausatas.starters.length;renderStarter();}
+function startAusTimer(){
+  if(S.ausInterval)return;
+  S.ausSeconds=CONFIG.timing.ausatasTimer;
+  document.getElementById('aus-start-btn').textContent='カウント中…';
+  S.ausInterval=setInterval(()=>{
+    S.ausSeconds--;
+    document.getElementById('aus-num').textContent=fmt(S.ausSeconds);
+    if(S.ausSeconds<=0){clearInterval(S.ausInterval);S.ausInterval=null;document.getElementById('aus-start-btn').textContent='スタート';toast('3分経過！次の方へ');}
+  },1000);
+}
+function resetAusTimer(){
+  clearInterval(S.ausInterval);S.ausInterval=null;
+  S.ausSeconds=CONFIG.timing.ausatasTimer;
+  document.getElementById('aus-num').textContent=fmt(CONFIG.timing.ausatasTimer);
+  document.getElementById('aus-start-btn').textContent='スタート';
+}
+
+// ============================================================
+// FREE TIME + INTERESTED
+// ============================================================
+function initFree(){
+  const others=getParticipants().filter(p=>p.id!==S.user?.id);
+  document.getElementById('interested-list').innerHTML=others.map(p=>`
+<div class="plist-item${S.interested===p.id?' sel':''}" onclick="selectInterested('${p.id}',this)">
+  <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0">${avatarSVG(p)}</div>
+  <div><div class="pname">${p.nick}</div></div>
+  <span class="pcheck">${S.interested===p.id?'💚':''}</span>
+</div>`).join('');
+  document.getElementById('free-num').textContent=fmt(S.freeTime*60);
+}
+function selectInterested(id,el){
+  S.interested=S.interested===id?null:id;
+  document.querySelectorAll('#interested-list .plist-item').forEach(i=>{i.classList.remove('sel');i.querySelector('.pcheck').textContent='';});
+  if(S.interested){el.classList.add('sel');el.querySelector('.pcheck').textContent='💚';}
+}
+function submitInterested(){
+  let data=JSON.parse(localStorage.getItem('bbq_interested')||'{}');
+  if(S.user)data[S.user.id]=S.interested;
+  localStorage.setItem('bbq_interested',JSON.stringify(data));
+  save();
+  toast(S.interested?'花さんに伝えました！':'選択を解除しました');
+}
+function startFreeTimer(){
+  if(S.freeInterval)return;
+  S.freeSeconds=S.freeTime*60;
+  S.freeInterval=setInterval(()=>{
+    S.freeSeconds--;
+    document.getElementById('free-num').textContent=fmt(S.freeSeconds);
+    if(S.freeSeconds<=0){clearInterval(S.freeInterval);S.freeInterval=null;toast('フリータイム終了！');}
+  },1000);
+}
+function startCleanupTimer(){
+  if(S.cleanupInterval)return;
+  S.cleanupSeconds=10*60;
+  S.cleanupInterval=setInterval(()=>{
+    S.cleanupSeconds--;
+    document.getElementById('cleanup-num').textContent=fmt(S.cleanupSeconds);
+    if(S.cleanupSeconds<=0){clearInterval(S.cleanupInterval);S.cleanupInterval=null;toast('片付け完了！');}
+  },1000);
+}
+
+// ============================================================
+// BBQ SUMMARY
+// ============================================================
+function initBBQ(){S.bIdx=0;renderBBQ();showScreen('s-bbq');}
+function renderBBQ(){
+  const q=CONFIG.bbqQuestions[S.bIdx];
+  document.getElementById('b-step-label').textContent=`まとめ ${S.bIdx+1} / ${CONFIG.bbqQuestions.length}`;
+  document.getElementById('b-prog').style.width=`${((S.bIdx+1)/CONFIG.bbqQuestions.length)*100}%`;
+  document.querySelector('#b-card .card-title').textContent=q.text;
+  const body=document.getElementById('b-body');
+  if(q.type==='text'){
+    body.innerHTML=`<textarea class="finput" id="ba" rows="3" placeholder="${q.placeholder||''}" style="resize:none">${S.bbqAnswers[q.id]||''}</textarea>`;
+  } else {
+    body.innerHTML=`<div class="choice-grid">${q.options.map(o=>`<button class="choice-btn${S.bbqAnswers[q.id]===o?' sel':''}" onclick="pickBBQ('${o}',this)">${o}</button>`).join('')}</div>`;
+  }
+}
+function pickBBQ(v,btn){
+  btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  S.bbqAnswers[CONFIG.bbqQuestions[S.bIdx].id]=v;
+}
+function bNext(){
+  const q=CONFIG.bbqQuestions[S.bIdx];
+  if(q.type==='text'){const v=document.getElementById('ba')?.value.trim();if(v!==undefined)S.bbqAnswers[q.id]=v;}
+  S.bIdx++;
+  if(S.bIdx>=CONFIG.bbqQuestions.length){save();showBBQResult();}
+  else{renderBBQ();save();}
+}
+function bBack(){if(S.bIdx>0){S.bIdx--;renderBBQ();}}
+function showBBQResult(){
+  const a=S.bbqAnswers;
+  const wantConsult=a.b9==='相談したい'||a.b9==='話だけ聞きたい';
+  document.getElementById('bbq-result-body').innerHTML=`
+<div style="background:#E8F5E9;border-radius:12px;padding:16px;margin-bottom:12px">
+<div style="font-size:15px;font-weight:700;color:var(--green);margin-bottom:8px">今日のまとめ</div>
+<div style="font-size:14px;line-height:2;white-space:pre-line">📌 印象に残ったこと：${a.b5||'—'}\n🔄 次に変えたいこと：${a.b6||'—'}\n💍 結婚希望時期：${a.b7||'—'}\n💭 今の悩み：${a.b8||'—'}</div>
+</div>
+${wantConsult?`<div style="background:#FFF9C4;border-radius:12px;padding:16px;margin-bottom:12px"><div style="font-size:15px;font-weight:700;color:#F57F17;margin-bottom:8px">🌸 花さんへの無料相談</div><a href="${CONFIG.organizer.consultationUrl}" target="_blank" style="display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px">無料で相談する</a></div>`:''}`;
+  if(wantConsult){
+    let req=JSON.parse(localStorage.getItem('bbq_consult')||'{}');
+    if(S.user)req[S.user.id]={nick:S.user.nick,want:a.b9,trouble:a.b8};
+    localStorage.setItem('bbq_consult',JSON.stringify(req));
+  }
+  showScreen('s-bbq-result');
+}
+
+// ============================================================
+// MEMORY VIDEO
+// ============================================================
+function initVideo(){
+  const photos=JSON.parse(localStorage.getItem('bbq_photos')||'[]');
+  const played=JSON.parse(localStorage.getItem('bbq_played')||'{}');
+  const uid=S.user?.id||'anon';
+  const vc=document.getElementById('video-content');
+  if(played[uid]){
+    vc.innerHTML=`<div style="text-align:center;padding:30px;color:var(--mid)"><div style="font-size:40px">🔒</div><p style="margin-top:12px">この動画は一度だけ再生できます\nすでに再生済みです</p></div>`;
+    return;
+  }
+  if(!photos.length){
+    vc.innerHTML=`<div style="text-align:center;padding:30px;color:var(--mid)"><div style="font-size:40px">📸</div><p style="margin-top:12px">主催者が写真をアップロードすると\nここに思い出動画が表示されます</p></div>`;
+    return;
+  }
+  played[uid]=true;
+  localStorage.setItem('bbq_played',JSON.stringify(played));
+  let idx=0;
+  const show=()=>{vc.innerHTML=`<div class="video-frame"><img src="${photos[idx]}" alt="思い出の1枚" style="position:static;width:100%;height:auto"></div><div style="text-align:center;color:var(--mid);font-size:14px">${idx+1} / ${photos.length}</div>`;};
+  show();
+  if(photos.length>1){
+    const iv=setInterval(()=>{idx=(idx+1)%photos.length;show();if(idx===0)clearInterval(iv);},3000);
+  }
+}
+
+// ============================================================
+// POST-EVENT CHAT
+// ============================================================
+function initChat(){
+  const area=document.getElementById('chat-area');
+  area.innerHTML='';
+  S.chatIdx=0;
+  S.activeChatPattern=null;
+  addBubble('them','今日はお疲れ様でした！\n婚活BBQ、どうだった？');
+  renderChatChoices(CONFIG.postChatPatterns.map(p=>p.trigger));
+  showScreen('s-chat');
+}
+function addBubble(who,text){
+  const area=document.getElementById('chat-area');
+  const d=document.createElement('div');
+  d.className=`bubble ${who}`;
+  d.textContent=text;
+  area.appendChild(d);
+  area.scrollTop=area.scrollHeight;
+}
+function renderChatChoices(choices){
+  const area=document.getElementById('chat-choices-area');
+  area.innerHTML=choices.slice(0,4).map(c=>`<button class="chat-choice" onclick="chatChoose('${c}')">${c}</button>`).join('');
+}
+function chatChoose(val){
+  addBubble('me',val);
+  document.getElementById('chat-choices-area').innerHTML='';
+  setTimeout(()=>{
+    if(S.activeChatPattern){
+      const p=S.activeChatPattern;
+      const resp=p.responses[val]||Object.values(p.responses)[0];
+      addBubble('them',resp);
+      if(p.consultHint&&(val.includes('自信がない')||val.includes('以下')||val.includes('難しかった')||val.includes('なかった')||val.includes('ない'))){
+        setTimeout(()=>{
+          addBubble('them',`そしたら花さんに\n相談してみたら？\n無料でできるらしいよ`);
+          document.getElementById('chat-choices-area').innerHTML=`<a href="${CONFIG.organizer.consultationUrl}" target="_blank" style="display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;margin-bottom:8px;font-size:16px">無料で相談する</a><button class="chat-choice" onclick="chatEnd()">今は大丈夫</button>`;
+        },800);
+      } else {
+        setTimeout(()=>{
+          addBubble('them','他に何かある？');
+          renderChatChoices(CONFIG.postChatPatterns.map(p=>p.trigger));
+          S.activeChatPattern=null;
+        },1000);
+      }
+    } else {
+      const p=CONFIG.postChatPatterns.find(x=>x.trigger===val);
+      if(p){
+        S.activeChatPattern=p;
+        addBubble('them',p.userLine);
+        renderChatChoices(Object.keys(p.responses));
+      } else {
+        addBubble('them','そうなんだね！\n教えてくれてありがとう');
+        setTimeout(()=>renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger)),800);
+      }
+    }
+  },600);
+}
+function chatEnd(){document.getElementById('chat-choices-area').innerHTML='<button class="chat-choice" onclick="chatChoose(\'今日は疲れたので終わりたい\')">終わりにする</button>';}
+function chatFreeInput(){
+  const v=document.getElementById('chat-free-input').value.trim();
+  if(!v)return;
+  document.getElementById('chat-free-input').value='';
+  addBubble('me',v);
+  setTimeout(()=>{
+    addBubble('them','そっか、話してくれてありがとう\nまた何かあれば話しかけてね');
+    setTimeout(()=>renderChatChoices(CONFIG.postChatPatterns.map(p=>p.trigger)),800);
+  },600);
+}
+function stopMessages(){
+  S.msgStopped=true;save();
+  document.getElementById('chat-choices-area').innerHTML='';
+  addBubble('them','了解！\nまたいつでも話しかけてね');
+}
+
+// ============================================================
+// STATUS
+// ============================================================
+function initStatus(){
+  if(!S.user)return;
+  const done=Object.keys(S.step).length;
+  document.getElementById('status-body').innerHTML=`
+<div class="pcard" style="margin-bottom:12px">
+<div class="pcard-name">${S.user.nick} さん</div>
+<div class="pcard-tag">${S.user.age}歳 / ${S.user.gender==='male'?'男性':'女性'}</div>
+</div>
+<div class="section-title">完了した項目</div>
+${['rules','story','vote','candle','bbq'].map(k=>`<div class="score-row"><span>${{rules:'ルール確認',story:'花さんの物語',vote:'投票',candle:'ろうそく振り返り',bbq:'BBQまとめ'}[k]}</span><span class="score-val">${S.step[k]?'✅':'－'}</span></div>`).join('')}`;
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function setFreeTime(m,btn){
+  S.freeTime=m;save();
+  btn.closest('.btn-row').querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  updateTimeSummary();
+}
+function updateTimeSummary(){
+  const t=CONFIG.timing;
+  const total=t.preparation+t.selfIntro+t.candle+t.meal+t.ausatas+S.freeTime+t.cleanup+t.summary;
+  document.getElementById('time-summary').innerHTML=`準備:${t.preparation}分 ＋ 自己紹介:${t.selfIntro}分 ＋ ろうそく:${t.candle}分 ＋ 食事:${t.meal}分 ＋ アウサタス:${t.ausatas}分 ＋ フリー:${S.freeTime}分 ＋ 片付け:${t.cleanup}分 ＋ まとめ:${t.summary}分\n<strong>合計：${total}分（${Math.round(total/60*10)/10}時間）</strong>`.replace(/\n/g,'<br>');
+}
+
+// ============================================================
+// ORGANIZER
+// ============================================================
+function showOrgLogin(){showScreen('s-org-login');}
+function orgLogin(){
+  const pass=document.getElementById('org-pass').value;
+  if(pass===CONFIG.organizer.passcode){initOrg();showScreen('s-org');}
+  else{toast('パスコードが違います');}
+}
+const ORG_TAB_LABELS={participants:'参加者一覧',votes:'投票集計',interested:'気になった',bbq:'まとめ回答',photo:'写真管理',chat:'配信管理'};
+function switchOrgTab(btn){
+  document.querySelectorAll('.org-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderOrgTab(btn.dataset.tab);
+}
+function initOrg(){
+  document.getElementById('org-tabs').querySelectorAll('button').forEach(b=>b.style.cssText='background:#fff;border:2px solid #ddd;border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap');
+  document.querySelector('.org-tab.active').style.cssText='background:var(--green);color:#fff;border:2px solid var(--green);border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap';
+  renderOrgTab('participants');
+}
+function renderOrgTab(tab){
+  const c=document.getElementById('org-content');
+  const all=getParticipants();
+  if(tab==='participants'){
+    c.innerHTML=`<div style="font-size:13px;color:var(--mid);margin-bottom:8px">登録済み：${all.length}名</div>`+all.map(p=>`
+<div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center">
+  <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0">${avatarSVG(p)}</div>
+  <div style="flex:1">
+    <div style="font-weight:700;font-size:15px">${p.nick}</div>
+    <div style="font-size:12px;color:var(--mid)">${p.name||'—'} / ${p.age||'—'}歳 / ${p.gender==='male'?'男':'女'}</div>
+  </div>
+</div>`).join('');
+  } else if(tab==='votes'){
+    const votes=JSON.parse(localStorage.getItem('bbq_votes')||'{}');
+    const count={};
+    Object.values(votes).forEach(id=>{count[id]=(count[id]||0)+1;});
+    const sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    c.innerHTML=`<div style="font-size:14px;font-weight:900;color:var(--green);margin-bottom:12px">投票トップ3</div>`+
+    sorted.map(([id,n],i)=>{const p=all.find(x=>x.id===id)||{nick:id};return `<div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px"><div style="font-size:24px">${['🥇','🥈','🥉'][i]}</div><div style="flex:1;font-weight:700">${p.nick}</div><div style="font-size:18px;font-weight:900;color:var(--green)">${n}票</div></div>`;}).join('')+
+    `<div style="margin-top:12px;font-size:13px;color:var(--mid)">投票数：${Object.keys(votes).length}件</div>`;
+  } else if(tab==='interested'){
+    const data=JSON.parse(localStorage.getItem('bbq_interested')||'{}');
+    c.innerHTML=Object.entries(data).map(([fromId,toId])=>{
+      const from=all.find(x=>x.id===fromId)||{nick:fromId};
+      const to=all.find(x=>x.id===toId)||{nick:toId};
+      const mutual=data[toId]===fromId;
+      return `<div style="background:${mutual?'#E8F5E9':'#fff'};border-radius:12px;padding:12px;margin-bottom:8px;font-size:14px">${from.nick} → ${to.nick}${mutual?' 💚 相互！':''}</div>`;
+    }).join('')||'<div style="color:var(--mid)">まだデータがありません</div>';
+  } else if(tab==='bbq'){
+    const consult=JSON.parse(localStorage.getItem('bbq_consult')||'{}');
+    c.innerHTML=`<div style="font-size:14px;font-weight:900;color:var(--green);margin-bottom:12px">無料相談希望</div>`+
+    Object.values(consult).map(d=>`<div style="background:#FFF9C4;border-radius:12px;padding:12px;margin-bottom:8px"><div style="font-weight:700">${d.nick}</div><div style="font-size:13px;color:var(--mid)">${d.want} / 悩み：${d.trouble}</div></div>`).join('')||'<div style="color:var(--mid)">相談希望はまだありません</div>';
+  } else if(tab==='photo'){
+    const photos=JSON.parse(localStorage.getItem('bbq_photos')||'[]');
+    c.innerHTML=`<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="document.getElementById('photo-upload').click()">写真を追加</button><input type="file" id="photo-upload" accept="image/*" multiple style="display:none" onchange="uploadPhotos(this)"></div>`+
+    photos.map((p,i)=>`<div style="position:relative;display:inline-block;margin:4px"><img src="${p}" style="width:80px;height:80px;object-fit:cover;border-radius:8px"><button onclick="removePhoto(${i})" style="position:absolute;top:2px;right:2px;background:rgba(255,0,0,.8);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px">×</button></div>`).join('')||'<div style="color:var(--mid)">写真はまだありません</div>';
+  } else if(tab==='chat'){
+    c.innerHTML=`<div class="card-body" style="font-size:13px;line-height:1.9">試作版ではアプリ内のチャット画面で確認できます<br><br>本番では LINE Messaging API を使って<br>指定時間に自動送信する仕組みが必要です<br><br>→ README の「本番化」セクションを参照してください</div>
+<button class="btn btn-primary btn-sm mt16" onclick="initChat();showScreen('s-chat')">チャット画面を開く（テスト）</button>`;
+  }
+}
+function uploadPhotos(input){
+  const files=Array.from(input.files);
+  const photos=JSON.parse(localStorage.getItem('bbq_photos')||'[]');
+  let done=0;
+  files.forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=e=>{photos.push(e.target.result);done++;if(done===files.length){localStorage.setItem('bbq_photos',JSON.stringify(photos));renderOrgTab('photo');toast('写真を追加しました');}}
+    reader.readAsDataURL(f);
+  });
+}
+function removePhoto(i){
+  const photos=JSON.parse(localStorage.getItem('bbq_photos')||'[]');
+  photos.splice(i,1);
+  localStorage.setItem('bbq_photos',JSON.stringify(photos));
+  renderOrgTab('photo');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  // 同意文
+  initRegister();
+  updateTimeSummary();
+  // 保存データがあればホームへ
+  if(loadState()&&S.user&&S.selectedFace!==null){
+    initHome();
+    showScreen('s-home');
+  }
+  // ビデオ画面の初期化
+  document.getElementById('s-video').addEventListener('transitionend',()=>{});
+});
+
+// スクリーン遷移フック
+const _orig=showScreen;
+window.showScreen=function(id){
+  _orig(id);
+  if(id==='s-face')initFaceGrid();
+  if(id==='s-status')initStatus();
+  if(id==='s-settings')updateTimeSummary();
+  if(id==='s-video')initVideo();
+  if(id==='s-chat')initChat();
+  if(id==='s-org')initOrg();
+  if(id==='s-free')initFree();
+};
+
+// org tab style (applied after DOM ready)
+document.addEventListener('DOMContentLoaded',()=>{
+  const style=document.createElement('style');
+  style.textContent='.org-tab{background:#fff;border:2px solid #ddd;border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}.org-tab.active{background:var(--green);color:#fff;border-color:var(--green)}';
+  document.head.appendChild(style);
+});
+</script>
+</body>
+</html>
