@@ -1307,10 +1307,10 @@ function _intent(text){
   if(['なんとかできそう','自分でなんとか','大丈夫そう','なんとかなる'].some(w=>t.includes(w))) return 'can_manage';
   if(['今はいい','今はいいです','大丈夫です','必要ない','いらない','遠慮します'].some(w=>t.includes(w))) return 'decline';
   if(['年齢','歳','もう遅い','遅すぎ','アラフォー','年取った','年齢的に'].some(w=>t.includes(w))) return 'age_concern';
-  if(['顔','容姿','見た目','ルックス','かわいくない','イケメン','外見','写真うつり','顔に自信','ファッション','写真写り','写真の写り','服装に自信'].some(w=>t.includes(w))) return 'looks_concern';
+  if(['顔','容姿','見た目','ルックス','かわいくない','可愛くない','イケメン','イケメンじゃない','外見','写真うつり','顔に自信','ブス','ファッション','写真写り','写真の写り','服装に自信'].some(w=>t.includes(w))) return 'looks_concern';
   if(['年収','収入','給料','稼ぎ','経済的','生活できる','お金'].some(w=>t.includes(w))) return 'money_concern';
   if(['ドタキャン','すっぽかし','約束を破','待ちぼうけ','キャンセルされ'].some(w=>t.includes(w))) return 'ghosted';
-  if((t.includes('相談所')||t.includes('結婚相談'))&&['高そう','高い','費用','料金','値段','入会費','月'].some(w=>t.includes(w))) return 'consult_cost';
+  if((t.includes('相談所')||t.includes('結婚相談'))&&['高そう','高い','費用','料金','値段','入会費','月','敷居','ハードル','怖','迫られ','怪しい'].some(w=>t.includes(w))) return 'consult_cost';
   if(['理想の相手に出会うためには','どうすれば理想','理想の相手に出会うには','理想の人に出会うには','理想の人に出会いたい'].some(w=>t.includes(w))) return 'ideal_how';
   if(['理想の相手に出会えない','理想の人に出会えない','理想の相手がいない','理想の人に会えない','理想の人が見つからない'].some(w=>t.includes(w))) return 'no_ideal';
   if(['強みが分からない','強みが見えない','自分の強み','弱みばかり','同じところでつまずく','いつもつまずく','繰り返してしまう','気質が分からない','自分の型','自分に合う相手が分からない'].some(w=>t.includes(w))) return 'self_discover';
@@ -1446,13 +1446,30 @@ function _processChat(text){
       return;
     }
     if(CS.topic==='confidence'){
-      if(!CS.askedAbout.includes('confidence_history')){
+      const isConv=CS.askedAbout.includes('confidence_conversation');
+      if(isConv&&!CS.askedAbout.includes('ausatas_resp')){
+        // アウサタス回答への対応
+        CS.askedAbout.push('ausatas_resp');
+        if(text.includes('少し使えた')){
+          addBubble('them','それが会話の半歩だよ。');
+          setTimeout(()=>{
+            addBubble('them','少しでも使えた場面があったなら\nそれをまた試してみてね');
+            setTimeout(()=>_askDepth(),900);
+          },900);
+        } else {
+          _botMsgs(
+            '大丈夫、今日は練習の場だったからね。',
+            '会話のコツを1つ掴めたら\n半歩でも進めそうかな？',
+            ['そうかも','ちょっと難しそう']
+          );
+        }
+      } else if(!CS.askedAbout.includes('confidence_history')){
         CS.askedAbout.push('confidence_history');
         const a=S.answers||{};
         if(a.q4&&a.q4.length>2){
           _botMsgs(`${text}なんだね。`,`登録の時に、親から「${a.q4}」ってよく言われてたって書いてくれてたよね。今日の自信のなさと、関係ありそう？`,['関係ありそう','あまり関係ない','分からない']);
         } else {
-          _botMsgs(`${text}なんだね。`,'その感じ、前からある？\nそれとも今日だけ強かった？',['前からずっとある','今日は特に強かった','前からあるけど今日も強かった']);
+          _askDepth(`${text}なんだね。`);
         }
       } else {_askDepth('なるほど、教えてくれてありがとう。');}
       return;
@@ -1554,8 +1571,12 @@ function _processChat(text){
     case 'confidence':
       CS.topic='confidence';CS.phase='drilling';
       if(text.includes('会話')||text.includes('コミュ')||text.includes('しゃべ')){
-        addBubble('them','会話って、うまい言葉をたくさん知っていることじゃないと思う。\n花さんは約5,000人の美容師を見てきて\n相手の気持ちを汲み取る言葉が大事だって言ってるよ');
-        setTimeout(()=>_botMsg('会話で一番困るのは、どのあたり？',['話しかける時','自分の話をする時','相手の話を聞く時']),900);
+        CS.askedAbout.push('confidence_conversation');
+        _botMsgs(
+          '話に自信がないって感じたんだね。',
+          '今日のアウサタスは\n少しでも使えた場面、あった？',
+          ['少し使えた','あまり使えなかった','覚えていない']
+        );
       } else {
         _botMsgs('そっか。','今日のどの場面で、そう感じた？',['話しかける時','自分の話をする時','相手の反応を見た時']);
       }
@@ -1570,7 +1591,7 @@ function _processChat(text){
       break;
     case 'consult_cost':
       CS.topic='consult_cost';CS.phase='drilling';
-      _botMsgs('興味はあるけど、料金が心配なんだね。\n分からないまま入るのは不安だと思う。','一番気になるのは、どのあたり？',['総額が分からない','毎月の費用','自分に合うか分からない']);
+      _botMsgs('相談所って、敷居が高く感じるよね。','一番気になるのは、どのあたり？',['料金が分からない','入会を迫られそう','自分に合うか分からない']);
       break;
     case 'ideal_how':
       CS.topic='ideal_how';CS.phase='drilling';
