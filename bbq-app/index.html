@@ -1532,12 +1532,25 @@ function chatFreeReply(text){
 }
 
 function _showConsultBtn(){
+  // ステップ1: まず「解決したい？」と聞く
   document.getElementById('chat-choices-area').innerHTML=`
-    <a href="${CONFIG.organizer.consultationUrl}" target="_blank"
-      style="display:block;background:var(--green);color:#fff;border-radius:30px;
-        padding:14px;text-align:center;font-weight:700;text-decoration:none;
-        margin-bottom:8px;font-size:16px">花さんに話してみる</a>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="_consultStep2()">問題をちょっとでも解決したい</button>
     <button class="chat-choice" onclick="chatDeclineConsult()">今はいい</button>`;
+}
+function _consultStep2(){
+  document.getElementById('chat-choices-area').innerHTML='';
+  addBubble('me','解決したい');
+  setTimeout(()=>{
+    addBubble('them','百聞は一見にしかずじゃないけど\n花さんに聞いた方が早いかもしれないよ');
+    setTimeout(()=>{
+      document.getElementById('chat-choices-area').innerHTML=`
+        <a href="${CONFIG.organizer.consultationUrl}" target="_blank"
+          style="display:block;background:var(--green);color:#fff;border-radius:30px;
+            padding:14px;text-align:center;font-weight:700;text-decoration:none;
+            margin-bottom:8px;font-size:16px">花さんに話してみる</a>
+        <button class="chat-choice" onclick="chatDeclineConsult()">今はいい</button>`;
+    },800);
+  },400);
 }
 function chatDeclineConsult(){
   document.getElementById('chat-choices-area').innerHTML='';
