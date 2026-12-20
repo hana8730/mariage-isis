@@ -23,14 +23,33 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
 /* ===== FANTASY BG ===== */
 .fantasy-bg{
   position:absolute;inset:0;z-index:0;overflow:hidden;
-  background:linear-gradient(180deg,#87CEEB 0%,#B8E4A0 38%,#5D8A3C 60%,#3A6B2A 80%,#8B6914 100%);
+  background:#1A3A1A center/cover no-repeat;
 }
-.fantasy-bg::before{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:35%;
-  background:linear-gradient(180deg,transparent,rgba(0,0,0,.2));
+.fantasy-bg::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,transparent 40%,rgba(0,0,0,.22) 100%);
 }
-.tree{position:absolute;bottom:30%}
-.tree svg{display:block}
+/* 各画面の背景割り当て */
+#s-welcome  .fantasy-bg,
+#s-reg      .fantasy-bg,
+#s-q        .fantasy-bg{background-image:url('bg/bg07.jpg')}/* 桜の草原 */
+#s-face     .fantasy-bg{background-image:url('bg/bg03.jpg')}/* ファンタジーな村 */
+#s-home     .fantasy-bg{background-image:url('bg/bg01.jpg')}/* 森の小道 */
+#s-rules    .fantasy-bg{background-image:url('bg/bg04.jpg')}/* 川と木の橋 */
+#s-story    .fantasy-bg{background-image:url('bg/bg02.jpg')}/* 滝と池 */
+#s-vote     .fantasy-bg{background-image:url('bg/bg10.jpg')}/* バラの庭 */
+#s-candle   .fantasy-bg{background-image:url('bg/bg06.jpg')}/* ろうそく工房 */
+#s-meal     .fantasy-bg,
+#s-ausatas  .fantasy-bg{background-image:url('bg/bg05.jpg')}/* BBQ広場 */
+#s-free     .fantasy-bg{background-image:url('bg/bg07.jpg')}/* 桜の草原 */
+#s-cleanup  .fantasy-bg{background-image:url('bg/bg04.jpg')}/* 川と木の橋 */
+#s-bbq      .fantasy-bg{background-image:url('bg/bg08.jpg')}/* 夕日の湖 */
+#s-status   .fantasy-bg{background-image:url('bg/bg03.jpg')}/* ファンタジーな村 */
+#s-settings .fantasy-bg{background-image:url('bg/bg01.jpg')}/* 森の小道 */
+#s-chat     .fantasy-bg{background-image:url('bg/bg09.jpg')}/* 星空キャンプ */
+#s-memory   .fantasy-bg{background-image:url('bg/bg08.jpg')}/* 夕日の湖 */
+#s-org      .fantasy-bg,
+#s-org-login .fantasy-bg{background-image:url('bg/bg09.jpg')}/* 星空キャンプ */
 
 /* ===== CONTENT LAYER ===== */
 .content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:16px}
@@ -294,10 +313,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
 <!-- ===== GAME HOME ===== -->
 <section class="screen" id="s-home">
   <!-- 背景は絶対配置 -->
-  <div class="fantasy-bg" style="position:fixed;inset:0;z-index:0;pointer-events:none">
-    <svg style="position:absolute;bottom:28%;left:2%" viewBox="0 0 60 90" width="55"><polygon points="30,0 60,90 0,90" fill="#2D7A3A"/><polygon points="30,18 55,80 5,80" fill="#4CAF50"/><rect x="25" y="75" width="10" height="15" fill="#795548"/></svg>
-    <svg style="position:absolute;bottom:26%;right:3%" viewBox="0 0 70 100" width="60"><polygon points="35,0 70,100 0,100" fill="#1B5E20"/><polygon points="35,25 62,88 8,88" fill="#388E3C"/><rect x="28" y="84" width="14" height="16" fill="#6D4C41"/></svg>
-  </div>
+  <div class="fantasy-bg" style="position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url('bg/bg01.jpg');background-size:cover;background-position:center"></div>
   <!-- ホーム全体のコンテナ -->
   <div class="home-wrap">
     <!-- 上部：ヘッダー（固定） -->
