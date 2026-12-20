@@ -17,7 +17,7 @@ const CONFIG = {
 
   // ---- 主催者設定 ----
   organizer: {
-    passcode: "8730",        // 本番前に変更してください（要確認）
+    passcode: "20081226maito",
     name: "花さん",
     consultationUrl: "https://timerex.net/s/h8730521_ab27/7c68097a", // 要確認
   },
