@@ -1290,8 +1290,13 @@ function _resetCS(){CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,a
 
 function _intent(text){
   const t=text;
+  // フリータイムへの不満・要望（「良かった」が入っていてもpositive前に判定）
+  if(['もう少しフリータイム','フリータイムがもう少し','フリータイムが短','フリータイムが足り','もっとフリータイム','もっとゆっくり話','話す時間が足り','時間が足りなかった'].some(w=>t.includes(w))) return 'freetime';
+  if(t.includes('フリータイム')&&['短かった','短すぎ','足りなかった','欲しかった','あった方が','もう少し','もっと'].some(w=>t.includes(w))) return 'freetime';
+  // positive（フリータイム要望でないと確認してから）
   if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間'].some(w=>t.includes(w))) return 'positive';
-  if(['フリータイム','もっと話したかった','時間が短','もっと時間','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
+  // 残りのフリータイム関連
+  if(['フリータイム','もっと話したかった','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
   if(['緊張','話せなかった','言葉が出','あがっ','あがり','うまく話せ','しゃべれな'].some(w=>t.includes(w))) return 'nervous';
   if(['伝えられなかった','伝えたかった','言えなかった','思いを','気持ちを伝','あまりできなかった','伝わらなかった'].some(w=>t.includes(w))) return 'convey';
   if(['自信がない','自信ない','自信がなくて','自分に自信','どうせ私','どうせ自分'].some(w=>t.includes(w))) return 'confidence';
