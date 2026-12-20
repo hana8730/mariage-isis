@@ -1207,6 +1207,33 @@ function openChatWith(firstMsg){
   }, 400);
 }
 function chatFreeReply(text){
+  // 悩み・困りごとキーワード検知
+  const troubleWords=[
+    '出会いがない','出会いが少ない','出会いがない','会えない',
+    '自信がない','自信がもてない','うまくいかない','うまく話せない',
+    '困っている','困ってる','悩んでいる','悩んでる','どうすれば','どうしたら',
+    'アドバイス','相談','婚活どうすれば','続かない','告白できない',
+    'マッチングしない','いい人いない','なかなか','進まない','モテない',
+    '何から','どこから','わからない','不安','怖い','緊張',
+  ];
+  const isTrouble=troubleWords.some(w=>text.includes(w));
+
+  if(isTrouble){
+    addBubble('them','そっか、それって結構しんどいよね\nちょっと聞いてもいい？');
+    setTimeout(()=>{
+      addBubble('them','実はね、花さんに無料で相談できるんだよ\n婚活のプロだから、きっと一緒に整理してくれると思う');
+      setTimeout(()=>{
+        document.getElementById('chat-choices-area').innerHTML=`
+          <a href="${CONFIG.organizer.consultationUrl}" target="_blank"
+            style="display:block;background:var(--green);color:#fff;border-radius:30px;
+              padding:14px;text-align:center;font-weight:700;text-decoration:none;
+              margin-bottom:8px;font-size:16px">花さんに聞いてみる</a>
+          <button class="chat-choice" onclick="chatDeclineConsult()">今は大丈夫</button>`;
+      },800);
+    },800);
+    return;
+  }
+
   // パターンマッチを試みる
   const p=CONFIG.postChatPatterns.find(x=>text.includes(x.trigger)||x.trigger.includes(text));
   if(p){
@@ -1217,6 +1244,11 @@ function chatFreeReply(text){
     addBubble('them','そっか、話してくれてありがとう\n他にも何か気になること、ある？');
     renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger));
   }
+}
+function chatDeclineConsult(){
+  document.getElementById('chat-choices-area').innerHTML='';
+  addBubble('them','了解！\nまた何かあればいつでも話しかけてね 🌿');
+  setTimeout(()=>renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger)),800);
 }
 function addBubble(who,text){
   const area=document.getElementById('chat-area');
