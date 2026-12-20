@@ -324,53 +324,12 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
         <button onclick="saveData()" style="background:rgba(45,122,58,.15);border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--green);cursor:pointer">💾 セーブ</button>
       </div>
     </div>
-    <!-- 中部：スクロールメニュー -->
-    <div class="home-scroll">
-      <div class="menu-grid" id="home-menu">
-        <button class="mbtn m-green" onclick="initRules()">
-          <span class="micon">📋</span>
-          <div><div class="mlabel" id="mb-rules">スタート（禁止事項）</div><div class="msub">まずここから確認してください</div></div>
-        </button>
-        <button class="mbtn m-gold" onclick="initStory()">
-          <span class="micon">🎬</span>
-          <div><div class="mlabel">87 花さんの物語</div><div class="msub">約1分の自己紹介</div></div>
-        </button>
-        <button class="mbtn m-green" onclick="initVote()">
-          <span class="micon">🗳️</span>
-          <div><div class="mlabel">自己紹介の投票</div><div class="msub">印象に残った人を選んで</div></div>
-        </button>
-        <button class="mbtn m-gold" onclick="initCandle()">
-          <span class="micon">🕯️</span>
-          <div><div class="mlabel">ろうそく振り返り</div><div class="msub">チームワークを振り返る</div></div>
-        </button>
-        <button class="mbtn m-green" onclick="showScreen('s-meal')">
-          <span class="micon">🍖</span>
-          <div><div class="mlabel">食事タイム</div><div class="msub">タイマーを使えます</div></div>
-        </button>
-        <button class="mbtn m-gold" onclick="initAusatas()">
-          <span class="micon">💬</span>
-          <div><div class="mlabel">アウサタス</div><div class="msub">3分タイマー＋会話のヒント</div></div>
-        </button>
-        <button class="mbtn m-blue" onclick="initFree();showScreen('s-free')">
-          <span class="micon">🌸</span>
-          <div><div class="mlabel">フリータイム＋気になった人</div><div class="msub">花さんにだけ伝えます</div></div>
-        </button>
-        <button class="mbtn m-green" onclick="showScreen('s-cleanup')">
-          <span class="micon">🧹</span>
-          <div><div class="mlabel">片付け</div><div class="msub">10分タイマー</div></div>
-        </button>
-        <button class="mbtn m-gold" onclick="initBBQ()">
-          <span class="micon">🌟</span>
-          <div><div class="mlabel">BBQまとめ（最後の9問）</div><div class="msub">「BBQ」または「バーベキュー」</div></div>
-        </button>
-        <button class="mbtn m-blue" onclick="showScreen('s-status')">
-          <span class="micon">📊</span>
-          <div><div class="mlabel">ステータス・進み具合</div><div class="msub">完了した項目を確認</div></div>
-        </button>
-        <button class="mbtn" onclick="showScreen('s-settings')" style="background:rgba(255,255,255,.8)">
-          <span class="micon">⚙️</span>
-          <div><div class="mlabel">せってい</div><div class="msub">フリータイム時間など</div></div>
-        </button>
+    <!-- 中部：キャラクターと待機メッセージ -->
+    <div class="home-scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px">
+      <div id="home-char-big" style="width:160px;height:160px;border-radius:50%;border:4px solid rgba(255,255,255,.9);overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.35)"></div>
+      <div id="home-wait-msg" style="background:rgba(255,255,255,.88);border-radius:16px;padding:18px 22px;text-align:center;max-width:300px;box-shadow:0 4px 16px rgba(0,0,0,.18)">
+        <div style="font-size:15px;font-weight:700;color:#2D7A3A;margin-bottom:6px">花さんからの合図を待ってね</div>
+        <div style="font-size:13px;color:#555">聞いたキーワードを下の入力欄に<br>入力してGOを押してね</div>
       </div>
     </div>
     <!-- 下部：キーワード入力（常に固定） -->
@@ -390,7 +349,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
     <div class="card">
       <div class="card-title">📋 大切なルール</div>
       <div id="rules-list"></div>
-      <button class="btn btn-primary mt16" onclick="markDone('rules');showScreen('s-home')">理解しました</button>
+      <button class="btn btn-primary mt16" onclick="markDone('rules');showScreen('s-home');resetHomeMsg()">理解しました</button>
     </div>
   </div>
 </section>
@@ -452,7 +411,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
         <canvas id="radar-canvas" width="260" height="260"></canvas>
       </div>
       <div id="candle-summary"></div>
-      <button class="btn btn-primary mt16" onclick="showScreen('s-home')">ホームへ戻る</button>
+      <button class="btn btn-primary mt16" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
     </div>
   </div>
 </section>
@@ -467,7 +426,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
       <p class="card-body">みんなで食べましょう\nリラックスして話しかけてみてね</p>
       <div class="timer-circle mt16" id="meal-timer"><div class="timer-num" id="meal-num">20:00</div></div>
       <button class="btn btn-primary mt16" onclick="startMealTimer()">タイマースタート</button>
-      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
     </div>
   </div>
 </section>
@@ -490,7 +449,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
         <button class="btn btn-primary btn-sm" id="aus-start-btn" onclick="startAusTimer()">スタート</button>
         <button class="btn btn-outline btn-sm" onclick="resetAusTimer()">リセット</button>
       </div>
-      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
     </div>
   </div>
 </section>
@@ -522,7 +481,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
       <p class="card-body">みんなで協力して\nきれいにしましょう\n約10分です</p>
       <div class="timer-circle mt16" id="cleanup-timer"><div class="timer-num" id="cleanup-num">10:00</div></div>
       <button class="btn btn-primary mt16" onclick="startCleanupTimer()">タイマースタート</button>
-      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
     </div>
   </div>
 </section>
@@ -552,7 +511,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
       <div class="card-title">🌟 今日のあなた</div>
       <div id="bbq-result-body"></div>
       <button class="btn btn-primary mt16" onclick="showScreen('s-video')">思い出動画を見る</button>
-      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+      <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
     </div>
   </div>
 </section>
@@ -574,7 +533,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
   <div style="background:linear-gradient(180deg,var(--green) 0%,#1B5E20 100%);padding:14px 16px;display:flex;align-items:center;gap:10px;position:relative;z-index:1">
     <div style="width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">🌿</div>
     <div style="color:#fff;font-weight:700;font-size:16px">花さんBot</div>
-    <button onclick="showScreen('s-home')" style="margin-left:auto;background:transparent;border:none;color:rgba(255,255,255,.8);font-size:22px;cursor:pointer">←</button>
+    <button onclick="showScreen('s-home');resetHomeMsg()" style="margin-left:auto;background:transparent;border:none;color:rgba(255,255,255,.8);font-size:22px;cursor:pointer">←</button>
   </div>
   <div style="flex:1;overflow-y:auto;background:#E8F5E9;padding:12px;display:flex;flex-direction:column;gap:10px" id="chat-area"></div>
   <div id="chat-choices-area" style="background:#fff;padding:12px;border-top:1px solid #eee"></div>
@@ -594,7 +553,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
     <div class="card">
       <div class="card-title">📊 ステータス</div>
       <div id="status-body"></div>
-      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home')">ホームへ戻る</button>
+      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
     </div>
   </div>
 </section>
@@ -613,7 +572,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
       </div>
       <div class="sep"></div>
       <div id="time-summary" class="card-body" style="font-size:13px"></div>
-      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home')">閉じる</button>
+      <button class="btn btn-outline mt16 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">閉じる</button>
     </div>
   </div>
 </section>
@@ -885,8 +844,12 @@ function submitFace(){
 function initHome(){
   const faces=S.user.gender==='female'?FACES_F:FACES_M;
   const idx=Math.min(S.user.face||0,faces.length-1);
+  const imgHtml=`<img src="${faces[idx].img}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
   document.getElementById('home-nick').textContent=S.user.nick+'さん';
-  document.getElementById('home-avatar').innerHTML=`<img src="${faces[idx].img}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  document.getElementById('home-avatar').innerHTML=imgHtml;
+  // 大きいキャラクター画像も更新
+  const bigEl=document.getElementById('home-char-big');
+  if(bigEl)bigEl.innerHTML=imgHtml;
 }
 
 // ============================================================
@@ -907,7 +870,19 @@ function goKeyword(kw){
     '片付け':()=>showScreen('s-cleanup'),'かたづけ':()=>showScreen('s-cleanup'),
   };
   const fn=map[val];
-  if(fn){fn();} else {toast('キーワードが見つかりません');}
+  if(fn){fn();}
+  else if(val){
+    // キーワード一覧は見せず、待機を促す
+    const msg=document.getElementById('home-wait-msg');
+    if(msg){
+      msg.innerHTML='<div style="font-size:15px;font-weight:700;color:#C62828;margin-bottom:6px">そのキーワードはまだ使えないみたい</div><div style="font-size:13px;color:#555">花さんの合図を待ってね</div>';
+      setTimeout(()=>{msg.innerHTML='<div style="font-size:15px;font-weight:700;color:#2D7A3A;margin-bottom:6px">花さんからの合図を待ってね</div><div style="font-size:13px;color:#555">聞いたキーワードを下の入力欄に<br>入力してGOを押してね</div>';},2500);
+    }
+  }
+}
+function resetHomeMsg(){
+  const msg=document.getElementById('home-wait-msg');
+  if(msg)msg.innerHTML='<div style="font-size:15px;font-weight:700;color:#2D7A3A;margin-bottom:6px">次のキーワードを待ってね</div><div style="font-size:13px;color:#555">花さんの合図があったら<br>キーワードを入力してね</div>';
 }
 function markDone(key){S.step[key]=true;save();}
 
@@ -944,7 +919,7 @@ function renderStory(){
 }
 function storyNext(){
   if(S.storyIdx<CONFIG.story.script.length-1){S.storyIdx++;renderStory();}
-  else{markDone('story');showScreen('s-home');}
+  else{markDone('story');showScreen('s-home');resetHomeMsg();}
 }
 function storyPrev(){if(S.storyIdx>0){S.storyIdx--;renderStory();}}
 function storyGo(i){S.storyIdx=i;renderStory();}
@@ -974,7 +949,7 @@ function submitVote(){
   localStorage.setItem('bbq_votes',JSON.stringify(votes));
   save();
   toast('投票しました！');
-  setTimeout(()=>showScreen('s-home'),1200);
+  setTimeout(()=>{showScreen('s-home');resetHomeMsg();},1200);
 }
 
 // ============================================================
