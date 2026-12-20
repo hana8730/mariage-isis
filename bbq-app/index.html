@@ -1503,7 +1503,7 @@ function _processChat(text){
       return;
     }
     if(CS.topic==='consult_cost'){
-      const ack=text.includes('料金') ? '料金のことが一番気になってるんだね。' :
+      const ack=text.includes('料金') ? '料金が分からないことが一番気になってるんだね。' :
                 text.includes('迫られ') ? '入会を迫られそうで不安なんだね。' :
                 text.includes('合うか') ? '自分に合うかどうかが気になってるんだね。' :
                 'そこが一番気になってるんだね。';
@@ -1549,7 +1549,7 @@ function _processChat(text){
     CS.topic='looks_concern';CS.phase='drilling';
     addBubble('them',rnd(['容姿のことって、気になるよね。正直に話してくれてありがとう','そっか〜、見た目のことって気になるよね']));
     setTimeout(()=>{
-      addBubble('them','花さんは美容師で美容室経営者だから\n髪型や写真の見せ方で\n印象がどう変わるかも見てくれるよ');
+      addBubble('them','花さんは美容師で美容室経営者だから\n髪型・メイク・写真の見せ方で\n印象がどう変わるかも見てくれるよ');
       setTimeout(()=>{
         _botMsg('今、特に気になってるのはどのあたり？',['顔・メイクのこと','ファッション・服装','写真の撮り方']);
       },1200);
@@ -1581,7 +1581,7 @@ function _processChat(text){
       break;
     case 'confidence':
       CS.topic='confidence';CS.phase='drilling';
-      if(text.includes('会話')||text.includes('コミュ')||text.includes('しゃべ')){
+      if(text.includes('会話')||text.includes('コミュ')||text.includes('しゃべ')||(text.includes('話')&&text.includes('自信'))){
         CS.askedAbout.push('confidence_conversation');
         _botMsgs(
           '話に自信がないって感じたんだね。',
