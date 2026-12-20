@@ -872,12 +872,8 @@ function goKeyword(kw){
   const fn=map[val];
   if(fn){fn();}
   else if(val){
-    // キーワード一覧は見せず、待機を促す
-    const msg=document.getElementById('home-wait-msg');
-    if(msg){
-      msg.innerHTML='<div style="font-size:15px;font-weight:700;color:#C62828;margin-bottom:6px">そのキーワードはまだ使えないみたい</div><div style="font-size:13px;color:#555">花さんの合図を待ってね</div>';
-      setTimeout(()=>{msg.innerHTML='<div style="font-size:15px;font-weight:700;color:#2D7A3A;margin-bottom:6px">花さんからの合図を待ってね</div><div style="font-size:13px;color:#555">聞いたキーワードを下の入力欄に<br>入力してGOを押してね</div>';},2500);
-    }
+    // キーワード以外 → 花さんBotに話しかけてチャット開始
+    openChatWith(val);
   }
 }
 function resetHomeMsg(){
@@ -1196,6 +1192,32 @@ function initChat(){
   renderChatChoices(CONFIG.postChatPatterns.map(p=>p.trigger));
   showScreen('s-chat');
 }
+// キーワード以外の自由入力でチャットを開く
+function openChatWith(firstMsg){
+  const area=document.getElementById('chat-area');
+  area.innerHTML='';
+  S.chatIdx=0;
+  S.activeChatPattern=null;
+  addBubble('them','花さんBotだよ！\nなんでも話しかけてね 🌿');
+  showScreen('s-chat');
+  // 入力した言葉をそのまま最初のメッセージとして送信
+  setTimeout(()=>{
+    addBubble('me', firstMsg);
+    setTimeout(()=>chatFreeReply(firstMsg), 600);
+  }, 400);
+}
+function chatFreeReply(text){
+  // パターンマッチを試みる
+  const p=CONFIG.postChatPatterns.find(x=>text.includes(x.trigger)||x.trigger.includes(text));
+  if(p){
+    S.activeChatPattern=p;
+    addBubble('them',p.userLine);
+    renderChatChoices(Object.keys(p.responses));
+  } else {
+    addBubble('them','そっか、話してくれてありがとう\n他にも何か気になること、ある？');
+    renderChatChoices(CONFIG.postChatPatterns.map(x=>x.trigger));
+  }
+}
 function addBubble(who,text){
   const area=document.getElementById('chat-area');
   const d=document.createElement('div');
@@ -1246,11 +1268,9 @@ function chatFreeInput(){
   const v=document.getElementById('chat-free-input').value.trim();
   if(!v)return;
   document.getElementById('chat-free-input').value='';
+  document.getElementById('chat-choices-area').innerHTML='';
   addBubble('me',v);
-  setTimeout(()=>{
-    addBubble('them','そっか、話してくれてありがとう\nまた何かあれば話しかけてね');
-    setTimeout(()=>renderChatChoices(CONFIG.postChatPatterns.map(p=>p.trigger)),800);
-  },600);
+  setTimeout(()=>chatFreeReply(v),600);
 }
 function stopMessages(){
   S.msgStopped=true;save();
