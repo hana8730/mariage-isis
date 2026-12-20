@@ -19,7 +19,9 @@ const CONFIG = {
   organizer: {
     passcode: "20081226maito",
     name: "花さん",
-    consultationUrl: "https://timerex.net/s/h8730521_ab27/7c68097a", // 要確認
+    consultationUrl: "https://timerex.net/s/h8730521_ab27/7c68097a", // TimeRex（深い相談向け・後段で使用）
+    lineMessageUrl: "https://lin.ee/PCpqf47",   // 公式LINE メッセージ
+    lineCallUrl: "https://lin.ee/S0vTdEn",       // 公式LINE 音声通話
   },
 
   // ---- 時間配分（分）----

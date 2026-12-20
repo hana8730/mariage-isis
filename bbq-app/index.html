@@ -1334,8 +1334,8 @@ function _offerConsult(){
   CS.consultOffered=true;CS.phase='consult';
   addBubble('them','そっか。その感じ、一人で抱えなくてもいいと思う。');
   setTimeout(()=>{
-    addBubble('them','花さんに相談してみたら？\n無料でできるらしいよ。\n今日の話も含めて聞いてくれると思う');
-    setTimeout(()=>_showChoices(['花さんに相談してみたい','もう少し話したい','今はいい']),400);
+    addBubble('them','花さんに、その話をしてみない？\n公式LINEからメッセージでも\n電話でも大丈夫だよ\nまずは一言だけでもいいよ');
+    setTimeout(()=>_showChoices(['LINEでメッセージする','LINEで電話する','今はいい']),400);
   },900);
 }
 function _askDepth(context){
@@ -1383,10 +1383,17 @@ function _processChat(text){
 
   // ---- Phase: consult ----
   if(CS.phase==='consult'){
-    if(text.includes('相談してみたい')||text.includes('相談したい')||text.includes('聞いてみたい')){
+    const btnStyle='display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px;margin-bottom:8px';
+    if(text.includes('LINEでメッセージ')||text.includes('相談してみたい')||text.includes('相談したい')||text.includes('聞いてみたい')){
       CS.phase='done';
-      _botMsg('良かった！\n花さんに伝えておくね');
-      setTimeout(()=>{document.getElementById('chat-choices-area').innerHTML=`<a href="${CONFIG.organizer.consultationUrl}" target="_blank" style="display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px">無料相談を申し込む</a>`;},600);
+      _botMsg('良かった！\nLINEからメッセージしてみてね\n花さんが答えてくれるよ 🌿');
+      setTimeout(()=>{document.getElementById('chat-choices-area').innerHTML=`<a href="${CONFIG.organizer.lineMessageUrl}" target="_blank" style="${btnStyle}">LINEでメッセージする</a>`;},600);
+      return;
+    }
+    if(text.includes('LINEで電話')){
+      CS.phase='done';
+      _botMsg('花さんが出られるといいね！\n出られない時はLINEのチャットで\nメッセージを送ってね 🌿');
+      setTimeout(()=>{document.getElementById('chat-choices-area').innerHTML=`<a href="${CONFIG.organizer.lineCallUrl}" target="_blank" style="${btnStyle}">LINEで電話する</a>`;},600);
       return;
     }
     if(text.includes('もう少し話したい')||text.includes('もう少し')){
@@ -1473,8 +1480,8 @@ function _processChat(text){
     if(CS.topic==='consult_cost'){
       _botMsgs(
         `${text}が一番気になってるんだね。`,
-        '料金や進め方は、入会前に\n無料相談で確認できるよ。\n花さんに聞いてみる？',
-        ['無料相談で聞いてみたい','もう少し話したい','今はいい']
+        '料金や進め方は、入会前に\n公式LINEで花さんに確認できるよ\nメッセージでも電話でも大丈夫だよ',
+        ['LINEでメッセージする','LINEで電話する','今はいい']
       );
       CS.phase='consult';CS.consultOffered=true;
       return;
