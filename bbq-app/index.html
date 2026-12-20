@@ -973,6 +973,7 @@ function goKeyword(kw){
   else if(val){
     // キーワード以外 → 花さんBotに話しかけてチャット開始
     openChatWith(val);
+    showScreen('s-chat');
   }
 }
 function resetHomeMsg(){
@@ -1664,6 +1665,7 @@ function _processChat(text){
 function initChat(){
   const area=document.getElementById('chat-area');
   area.innerHTML='';
+  document.getElementById('chat-choices-area').innerHTML='';
   _resetCS();
   const a=S.answers||{};
   const nick=S.user?.nick||'あなた';
@@ -1674,14 +1676,14 @@ function initChat(){
     opener=`${nick}さん、お疲れ様でした！\n「${a.q1}」みたいな人との出会い、いかがでしたか？`;
   }
   addBubble('them', opener);
-  showScreen('s-chat');
+  // showScreen は呼び出し元が担う（ここで呼ぶとフックと無限再帰になるため）
 }
 function openChatWith(firstMsg){
   const area=document.getElementById('chat-area');
   area.innerHTML='';
+  document.getElementById('chat-choices-area').innerHTML='';
   _resetCS();
   addBubble('them','花さんBotだよ！\nなんでも話しかけてね 🌿');
-  showScreen('s-chat');
   setTimeout(()=>{
     addBubble('me',firstMsg);
     setTimeout(()=>_processChat(firstMsg),600);
@@ -1928,7 +1930,7 @@ window.showScreen=function(id){
   if(id==='s-status')initStatus();
   if(id==='s-settings')updateTimeSummary();
   if(id==='s-video')initVideo();
-  if(id==='s-chat')initChat();
+  // s-chat: initChat は各エントリポイントが明示的に呼ぶ（フックで呼ぶと無限再帰になる）
   if(id==='s-org')initOrg();
   if(id==='s-free')initFree();
 };
