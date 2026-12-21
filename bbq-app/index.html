@@ -1689,7 +1689,9 @@ function openChatWith(firstMsg){
     setTimeout(()=>_processChat(firstMsg),600);
   },400);
 }
-function chatFreeReply(text){_processChat(text);}
+function chatFreeReply(text){
+  if(CONFIG.api.USE_PHP_API){ _processChatAPI(text); } else { _processChat(text); }
+}
 function addBubble(who,text){
   const area=document.getElementById('chat-area');
   const d=document.createElement('div');
@@ -1705,7 +1707,8 @@ function renderChatChoices(choices){
 function chatChoose(val){
   addBubble('me',val);
   document.getElementById('chat-choices-area').innerHTML='';
-  setTimeout(()=>_processChat(val),500);
+  if(CONFIG.api.USE_PHP_API){ chatChooseAPI(val); }
+  else { setTimeout(()=>_processChat(val),500); }
 }
 function chatFreeInput(){
   const v=document.getElementById('chat-free-input').value.trim();
@@ -1713,12 +1716,142 @@ function chatFreeInput(){
   document.getElementById('chat-free-input').value='';
   document.getElementById('chat-choices-area').innerHTML='';
   addBubble('me',v);
-  setTimeout(()=>_processChat(v),600);
+  if(CONFIG.api.USE_PHP_API){ _processChatAPI(v); }
+  else { setTimeout(()=>_processChat(v),600); }
 }
 function stopMessages(){
   S.msgStopped=true;save();
   document.getElementById('chat-choices-area').innerHTML='';
   addBubble('them','了解！\nまたいつでも話しかけてね');
+}
+
+// ============================================================
+// PHP API連携（CONFIG.api.USE_PHP_API = true で有効）
+// Xserver配置後に config.js の USE_PHP_API を true に変更する
+// ============================================================
+
+// session_tokenをlocalStorageに永続化
+function _getApiToken(){ return localStorage.getItem('bbq_session_token') || ''; }
+function _setApiToken(t){ localStorage.setItem('bbq_session_token', t); }
+
+// 参加者登録（コード入力→session_token取得）
+// 参加者登録時の質問回答からAPIに送る要約を作成
+function _buildAnswersSummary(){
+  const a = S.answers || {};
+  const parts = [];
+  if(a.q1) parts.push(`求める相手像:${a.q1}`);
+  if(a.q2) parts.push(`婚活の悩み:${a.q2}`);
+  if(a.q3) parts.push(`自己PR:${a.q3}`);
+  if(a.q4) parts.push(`親からの言葉:${a.q4}`);
+  if(a.q5) parts.push(`描く結婚生活:${a.q5}`);
+  return parts.join(' / ').slice(0, 200);
+}
+function _buildBbqSummary(){
+  const b = S.bbqAnswers || {};
+  const parts = [];
+  if(b.b1) parts.push(`伝えること:${b.b1}`);
+  if(b.b6) parts.push(`変えたいこと:${b.b6}`);
+  if(b.b8) parts.push(`悩み:${b.b8}`);
+  return parts.join(' / ').slice(0, 200);
+}
+
+async function bbqApiRegister(code){
+  const url = CONFIG.api.BASE_URL + '/api/register.php';
+  const body = {
+    code,
+    nick: S.user?.nick || '匿名',
+    age_range: S.user?.age ? `${Math.floor(S.user.age/10)*10}代` : '',
+    answers_summary: _buildAnswersSummary(),
+  };
+  try {
+    const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const data = await res.json();
+    if(data.ok){ _setApiToken(data.session_token); return true; }
+    console.warn('[bbq-api] register failed:', data.error);
+    return false;
+  } catch(e){ console.error('[bbq-api] register error:', e); return false; }
+}
+
+// チャットメッセージ送信（APIモード）
+async function bbqApiChat(message){
+  const url = CONFIG.api.BASE_URL + '/api/chat.php';
+  const bbqSummary = _getApiToken() ? '' : '';  // 初回のみ送る（token保存済みなら空）
+  const body = {
+    session_token: _getApiToken(),
+    message,
+    bbq_summary: _buildBbqSummary(),
+  };
+  try {
+    const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const data = await res.json();
+    if(!data.ok){ console.warn('[bbq-api] chat failed:', data.error); return null; }
+    return data;
+  } catch(e){ console.error('[bbq-api] chat error:', e); return null; }
+}
+
+// depth_checkボタン選択をAPIに送る
+async function bbqApiButton(choice){
+  const url = CONFIG.api.BASE_URL + '/api/button.php';
+  try {
+    const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({session_token:_getApiToken(), choice})});
+    const data = await res.json();
+    return data.ok ? data : null;
+  } catch(e){ return null; }
+}
+
+// APIモードのchat処理（_processChatの非同期版）
+async function _processChatAPI(text){
+  document.getElementById('chat-choices-area').innerHTML='';
+  const data = await bbqApiChat(text);
+  if(!data){ _botMsg('もう少し聞かせてもらえる？'); return; }  // API失敗時フォールバック
+
+  _botMsg(data.reply);
+
+  // depth_checkでボタンを表示
+  if(data.state === 'depth_check' && (!data.buttons || data.buttons.length === 0)){
+    setTimeout(()=>{
+      renderChatChoices(['今、悩んでいる','そこまで悩んでいない','なんとかできそう','今はいい']);
+    }, 800);
+    return;
+  }
+
+  // LINEボタンを表示
+  if(data.state === 'consult_offered' && data.line_message_url){
+    const btnStyle='display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px;margin-bottom:8px';
+    setTimeout(()=>{
+      document.getElementById('chat-choices-area').innerHTML=
+        `<a href="${data.line_message_url}" target="_blank" style="${btnStyle}">LINEでメッセージする</a>
+         <a href="${data.line_call_url}" target="_blank" style="${btnStyle}">LINEで電話する</a>`;
+    }, 800);
+    return;
+  }
+
+  // 通常の選択肢ボタン
+  if(data.buttons && data.buttons.length > 0){
+    setTimeout(()=>renderChatChoices(data.buttons), 800);
+  }
+}
+
+// depth_checkボタン選択のAPIハンドラ
+async function chatChooseAPI(val){
+  addBubble('me', val);
+  document.getElementById('chat-choices-area').innerHTML='';
+  let choice = 'decline';
+  if(val.includes('今、悩んでいる')) choice = 'consulting';
+  else if(val.includes('そこまで')) choice = 'not_urgent';
+  else if(val.includes('なんとか')) choice = 'can_manage';
+  const data = await bbqApiButton(choice);
+  if(!data){ _botMsg('もう少し聞かせてもらえる？'); return; }
+  _botMsg(data.reply);
+  if(data.state === 'consult_offered' && data.line_message_url){
+    const btnStyle='display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px;margin-bottom:8px';
+    setTimeout(()=>{
+      document.getElementById('chat-choices-area').innerHTML=
+        `<a href="${data.line_message_url}" target="_blank" style="${btnStyle}">LINEでメッセージする</a>
+         <a href="${data.line_call_url}" target="_blank" style="${btnStyle}">LINEで電話する</a>`;
+    }, 800);
+  }
 }
 
 // ============================================================

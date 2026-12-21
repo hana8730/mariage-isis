@@ -429,4 +429,12 @@ const CONFIG = {
     photoUse: "当日の写真を参加者のみへの思い出動画に使用することに同意します\n（要確認：本番前に主催者が確認してください）",
     messageOk: "イベント終了後にアプリから話しかけるメッセージを受け取ることに同意します",
   },
+
+  // ---- チャットAPI設定 ----
+  // USE_PHP_API: false → 現在のJSモック（Xserver未配置のため）
+  // USE_PHP_API: true  → Xserver配置後に切り替え（MOCK_MODE=falseにする前でも確認可能）
+  api: {
+    USE_PHP_API: false,
+    BASE_URL: "https://api.hitonication.design",  // 配置後に有効化
+  },
 };
