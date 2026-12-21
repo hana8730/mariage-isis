@@ -694,7 +694,8 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
   </div>
   <div style="overflow-y:auto;flex:1;background:#F5F5F5;padding:12px">
     <div id="org-tabs" style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px">
-      <button class="org-tab active" data-tab="participants" onclick="switchOrgTab(this)">参加者</button>
+      <button class="org-tab active" data-tab="dates" onclick="switchOrgTab(this)">日付</button>
+      <button class="org-tab" data-tab="participants" onclick="switchOrgTab(this)">参加者</button>
       <button class="org-tab" data-tab="votes" onclick="switchOrgTab(this)">投票</button>
       <button class="org-tab" data-tab="interested" onclick="switchOrgTab(this)">気になった</button>
       <button class="org-tab" data-tab="bbq" onclick="switchOrgTab(this)">まとめ</button>
@@ -858,7 +859,7 @@ function submitRegister(){
   if(!gender){toast('性別を選択してください');return;}
   if(!nick){toast('ニックネームを入力してください');return;}
   if(!c1||!c2){toast('同意が必要な項目があります');return;}
-  S.user={id:'u_'+Date.now(),name,age,gender,nick,face:0,consent:{data:c1,photo:c2,msg:document.getElementById('c3').checked}};
+  S.user={id:'u_'+Date.now(),name,age,gender,nick,face:0,registered_at:new Date().toLocaleDateString('ja-JP'),consent:{data:c1,photo:c2,msg:document.getElementById('c3').checked}};
   S.qIdx=0;
   saveParticipant(S.user);
   save();
@@ -1893,7 +1894,7 @@ function orgLogin(){
   if(pass===CONFIG.organizer.passcode){initOrg();showScreen('s-org');}
   else{toast('パスコードが違います');}
 }
-const ORG_TAB_LABELS={participants:'参加者一覧',votes:'投票集計',interested:'気になった',bbq:'まとめ回答',photo:'写真管理',chat:'配信管理'};
+const ORG_TAB_LABELS={dates:'日付別',participants:'参加者一覧',votes:'投票集計',interested:'気になった',bbq:'まとめ回答',photo:'写真管理',chat:'配信管理'};
 function switchOrgTab(btn){
   document.querySelectorAll('.org-tab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
@@ -1902,12 +1903,42 @@ function switchOrgTab(btn){
 function initOrg(){
   document.getElementById('org-tabs').querySelectorAll('button').forEach(b=>b.style.cssText='background:#fff;border:2px solid #ddd;border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap');
   document.querySelector('.org-tab.active').style.cssText='background:var(--green);color:#fff;border:2px solid var(--green);border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap';
-  renderOrgTab('participants');
+  renderOrgTab('dates');
 }
 function renderOrgTab(tab){
   const c=document.getElementById('org-content');
   const all=getParticipants();
-  if(tab==='participants'){
+  if(tab==='dates'){
+    // 日付別にグループ化
+    const byDate={};
+    all.forEach(p=>{
+      const d=p.registered_at||'日付不明';
+      if(!byDate[d])byDate[d]=[];
+      byDate[d].push(p);
+    });
+    const dates=Object.keys(byDate).sort();
+    if(dates.length===0){
+      c.innerHTML='<div style="color:var(--mid);font-size:14px">参加者がまだいません</div>';
+      return;
+    }
+    c.innerHTML=dates.map(d=>`
+<div style="margin-bottom:16px">
+  <div style="background:var(--green);color:#fff;border-radius:10px 10px 0 0;padding:10px 14px;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:space-between">
+    <span>${d}</span>
+    <span style="background:rgba(255,255,255,.25);border-radius:20px;padding:2px 10px;font-size:13px">${byDate[d].length}名</span>
+  </div>
+  <div style="background:#fff;border-radius:0 0 10px 10px;padding:8px">
+    ${byDate[d].map(p=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f0f0">
+      <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0">${avatarSVG(p)}</div>
+      <div>
+        <div style="font-weight:700;font-size:14px">${p.nick}</div>
+        <div style="font-size:11px;color:var(--mid)">${p.gender==='male'?'男':'女'} / ${p.age||'—'}歳</div>
+      </div>
+    </div>`).join('')}
+  </div>
+</div>`).join('');
+  } else if(tab==='participants'){
     c.innerHTML=`<div style="font-size:13px;color:var(--mid);margin-bottom:8px">登録済み：${all.length}名</div>`+all.map(p=>`
 <div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center">
   <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0">${avatarSVG(p)}</div>
