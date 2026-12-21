@@ -434,7 +434,7 @@ const CONFIG = {
   // USE_PHP_API: false → 現在のJSモック（Xserver未配置のため）
   // USE_PHP_API: true  → Xserver配置後に切り替え（MOCK_MODE=falseにする前でも確認可能）
   api: {
-    USE_PHP_API: false,
-    BASE_URL: "https://api.hitonication.design",  // 配置後に有効化
+    USE_PHP_API: true,
+    BASE_URL: "https://api.hitonication.design",
   },
 };
