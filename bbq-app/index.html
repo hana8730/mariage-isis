@@ -1334,14 +1334,15 @@ function _intent(text){
   if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間'].some(w=>t.includes(w))) return 'positive';
   // 残りのフリータイム関連
   if(['フリータイム','もっと話したかった','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
-  if(['3回目のデートで終わってしまい','3回目のデートで終わり','3回目のデートで終わった','3回目で終わってしまい','3回目で終わり','3回目で終わった','3回で終わった','何回かのデートで終わってしまい','デートで終わってしまい','デートが続かなかった'].some(w=>t.includes(w))) return 'date_ended';
+  if(['3回目のデートで終わってしまい','3回目のデートで終わり','3回目のデートで終わった','3回目で終わってしまい','3回目で終わり','3回目で終わった','3回で終わった','何回かのデートで終わってしまい','デートで終わってしまい','デートが続かなかった',
+      '3回目のデートで','3回目のデート','デートで会話が続かな','デートの会話が続かな','会話が続かなくて','何回かデート','数回のデート','デートが長続きしな','デートがうまくいかな'].some(w=>t.includes(w))) return 'date_ended';
   if(['いい人なんですけど','いい人なんですが','いい人なんだけど','いい人だけど成立しなかった','いい人だと思うけど','いい人って言われた','いい人扱いされた'].some(w=>t.includes(w))) return 'ii_hito';
   if(['緊張','話せなかった','言葉が出','あがっ','あがり','うまく話せ','しゃべれな'].some(w=>t.includes(w))) return 'nervous';
   if(['伝えられなかった','伝えたかった','言えなかった','思いを','気持ちを伝','あまりできなかった','伝わらなかった'].some(w=>t.includes(w))) return 'convey';
   if(['自信がない','自信ない','自信がなくて','自分に自信','どうせ私','どうせ自分'].some(w=>t.includes(w))) return 'confidence';
   if(['出会いがない','いい人がいない','いい出会い','続かない','選ばれない','マッチングしない','モテない'].some(w=>t.includes(w))) return 'no_encounter';
   if(['気になる人','いい人がいた','また話したい','また会いたい','マッチングが気になる'].some(w=>t.includes(w))) return 'interested';
-  if(['今悩んでいる','今、悩','今悩んでる','悩んでいる','悩んでる','困っている','困ってる','相談したい','助けて'].some(w=>t.includes(w))) return 'troubled';
+  if(['今悩んでいる','今、悩','今悩んでる','悩んでいる','悩んでる','困っている','困ってる','困ってい','困っとる','相談したい','助けて'].some(w=>t.includes(w))) return 'troubled';
   if(['そこまで悩んでいない','悩んでいない','悩んでない','そこまでじゃない','特に悩んでない'].some(w=>t.includes(w))) return 'not_troubled';
   if(['なんとかできそう','自分でなんとか','大丈夫そう','なんとかなる'].some(w=>t.includes(w))) return 'can_manage';
   if(['今はいい','今はいいです','大丈夫です','必要ない','いらない','遠慮します'].some(w=>t.includes(w))) return 'decline';
@@ -1941,12 +1942,20 @@ async function bbqApiChat(message){
     message,
     bbq_summary: _buildBbqSummary(),
   };
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 10000); // 10秒タイムアウト
   try {
-    const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:ctrl.signal});
+    clearTimeout(timer);
     const data = await res.json();
     if(!data.ok){ console.warn('[bbq-api] chat failed:', data.error); return null; }
     return data;
-  } catch(e){ console.error('[bbq-api] chat error:', e); return null; }
+  } catch(e){
+    clearTimeout(timer);
+    if(e.name==='AbortError'){ console.warn('[bbq-api] timeout'); }
+    else{ console.error('[bbq-api] chat error:', e); }
+    return null;
+  }
 }
 
 // depth_checkボタン選択をAPIに送る
@@ -1963,9 +1972,14 @@ async function bbqApiButton(choice){
 // APIモードのchat処理（_processChatの非同期版）
 async function _processChatAPI(text){
   document.getElementById('chat-choices-area').innerHTML='';
+  // phase=doneで相談意思ワードが来たらAPIより先にフロント処理（確実に検知）
+  if(CS.phase==='done'){
+    const CONSULT_ASK=['花さんに話','どうしたら花さん','花さんどこ','花さんの連絡','相談したい','話してみたい','話せるの','LINE教えて','ライン教えて','連絡したい','連絡先'];
+    if(CONSULT_ASK.some(w=>text.includes(w))){ _processChat(text); return; }
+  }
   // 重要ケースはフロントのルールベースを優先（Geminiが汎用返答するため）
   const intent=_intent(text);
-  const FRONT_PRIORITY=['date_ended','ii_hito','consult_cost','age_concern','looks_concern','money_concern','self_discover','ghosted','no_encounter','ideal_how','no_ideal'];
+  const FRONT_PRIORITY=['date_ended','ii_hito','consult_cost','age_concern','looks_concern','money_concern','self_discover','ghosted','no_encounter','ideal_how','no_ideal','nervous','troubled','confidence','convey'];
   if(FRONT_PRIORITY.includes(intent)){
     // 前の話題が残っていたら新しい話題としてリセット
     if(CS.phase!=='consult'&&CS.phase!=='depth'&&CS.phase!=='done'){
