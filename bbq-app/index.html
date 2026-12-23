@@ -1779,7 +1779,7 @@ function addBubble(who,text){
   const area=document.getElementById('chat-area');
   const d=document.createElement('div');
   d.className=`bubble ${who}`;
-  d.textContent=text;
+  d.innerHTML=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
   area.appendChild(d);
   area.scrollTop=area.scrollHeight;
 }
