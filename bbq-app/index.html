@@ -1470,21 +1470,14 @@ function _processChat(text){
       return;
     }
     if(intent==='not_troubled'||text.includes('そこまで')||intent==='can_manage'||text.includes('なんとかできそう')){
-      // 7回近く話していて悩みが残っている場合は一度だけ軽く出す
-      const WORRIED_TOPICS=['date_ended','ii_hito','confidence','looks_concern','no_encounter','consult_cost','age_concern','convey','ghosted','nervous'];
-      if(CS.exchanges>=5&&!CS.consultDeclined&&WORRIED_TOPICS.includes(CS.topic)){
-        CS.consultOffered=true;CS.phase='consult';
-        addBubble('them','そっか、今は大丈夫なんだね。\nひとりで抱えなくてもいい悩みかもしれないから\nよかったら花さんにも話してみてね');
-        setTimeout(()=>_showChoices(['LINEでメッセージする','LINEで電話する','今はいい']),900);
-      } else {
-        CS.phase='done';
-        _botMsg(intent==='can_manage'||text.includes('なんとかできそう')
-          ?'自分で進めていけそうなんだね。\n今日できたことも、ちゃんとあったと思うよ 🌿'
-          :'そっか、良かった。\n今日の気づきを大事にしてね 🌿');
-      }
+      // 「そこまで悩んでいない」と答えた人にはLINEを出さず締める
+      CS.consultDeclined=true;CS.phase='done';
+      _botMsg(intent==='can_manage'||text.includes('なんとかできそう')
+        ?'自分で進めていけそうなんだね。\n今日できたことも、ちゃんとあったと思うよ 🌿'
+        :'そっか、良かった。\n今日の気づきを大事にしてね 🌿');
       return;
     }
-    CS.phase='done';_botMsg('そっか、話してくれてありがとう。\nまた何かあればいつでも話しかけてね 🌿');
+    CS.consultDeclined=true;CS.phase='done';_botMsg('そっか、話してくれてありがとう。\nまた何かあればいつでも話しかけてね 🌿');
     return;
   }
 
@@ -1852,8 +1845,9 @@ function chatChoose(val){
   addBubble('me',val);
   document.getElementById('chat-choices-area').innerHTML='';
   if(CONFIG.api.USE_PHP_API){
-    // depth/consultフェーズのボタンはフロントのCS状態で処理（PHPと非同期になるため）
-    if(CS.phase==='depth'||CS.phase==='consult'){
+    // depth/consult/topicフロー中はフロントのCS状態で処理（PHPと非同期になるため）
+    // topicが設定されている場合も材料・深さ確認の流れをフロントで確実に進める
+    if(CS.phase==='depth'||CS.phase==='consult'||CS.topic){
       setTimeout(()=>_processChat(val),500);
     } else {
       setTimeout(()=>_processChatAPI(val),500);
@@ -1979,13 +1973,14 @@ async function _processChatAPI(text){
 
   _botMsg(data.reply);
 
-  // depth_checkでボタンを表示（CSフラグも同期）
+  // depth_checkでボタンを表示（文も一緒に出す）
   if(data.state === 'depth_check' && (!data.buttons || data.buttons.length === 0)){
-    CS.phase='depth';
-    if(!CS.askedAbout.includes('depth'))CS.askedAbout.push('depth');
-    setTimeout(()=>{
-      renderChatChoices(['今、悩んでいる','少し気になっている','そこまで悩んでいない']);
-    }, 800);
+    // 既に深さ確認済み・完了・相談断り済みは再表示しない
+    if(CS.askedAbout.includes('depth')||CS.phase==='done'||CS.phase==='consult'||CS.consultDeclined){
+      return;
+    }
+    // _askDepthを呼んで「今その悩み、どれくらいの感じ？」の文とボタンを一緒に出す
+    setTimeout(()=>_askDepth(), 800);
     return;
   }
 
