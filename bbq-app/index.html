@@ -1763,6 +1763,7 @@ function _processChat(text){
           ['それは大変だったね','今の気持ちを一言で表すとどんな感じ？'],
         ];
         const _gr=_genResp[CS.exchanges%_genResp.length];
+        CS.exchanges++;
         addBubble('them',_gr[0]);
         setTimeout(()=>addBubble('them',_gr[1]),900);
       }
