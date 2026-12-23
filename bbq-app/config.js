@@ -17,7 +17,6 @@ const CONFIG = {
 
   // ---- 主催者設定 ----
   organizer: {
-    passcode: "bbq2027hana",
     name: "花さん",
     consultationUrl: "https://timerex.net/s/h8730521_ab27/7c68097a", // TimeRex（深い相談向け・後段で使用）
     lineMessageUrl: "https://lin.ee/PCpqf47",   // 公式LINE メッセージ

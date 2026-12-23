@@ -383,7 +383,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
   <div class="fantasy-bg"></div>
   <div class="content">
     <div class="card">
-      <div class="card-title">あなたの\nパーソナルカード</div>
+      <div class="card-title">あなたの<br>パーソナルカード</div>
       <div class="pcard" id="pcard-content"></div>
       <p class="mt16" style="font-size:12px;color:var(--mid);text-align:center">このカードは主催者の花さんだけが確認できます</p>
       <button class="btn btn-primary mt16" onclick="showScreen('s-face')">顔を選ぶ</button>
@@ -477,8 +477,8 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
   <div class="fantasy-bg"></div>
   <div class="content">
     <div class="card">
-      <div class="card-title">🗳️ 自己紹介\n投票</div>
-      <p class="card-body">一番印象に残った人に\n投票してください\n（自分には投票できません）</p>
+      <div class="card-title">🗳️ 自己紹介投票</div>
+      <p class="card-body">一番印象に残った人に投票してください（自分には投票できません）</p>
       <div class="plist mt16" id="vote-list"></div>
       <button class="btn btn-primary mt16" id="vote-btn" onclick="submitVote()">投票する</button>
     </div>
@@ -524,7 +524,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
     <div class="card" style="max-width:340px">
       <div class="emoji-bg">🍖🔥</div>
       <div class="card-title">食事タイム！</div>
-      <p class="card-body">みんなで食べましょう\nリラックスして話しかけてみてね</p>
+      <p class="card-body">みんなで食べましょう<br>リラックスして話しかけてみてね</p>
       <div class="timer-circle mt16" id="meal-timer"><div class="timer-num" id="meal-num">20:00</div></div>
       <button class="btn btn-primary mt16" onclick="startMealTimer()">タイマースタート</button>
       <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
@@ -564,8 +564,8 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
       <div class="timer-circle" id="free-timer"><div class="timer-num" id="free-num">20:00</div></div>
       <button class="btn btn-primary mt8" onclick="startFreeTimer()">タイマースタート</button>
       <div class="sep"></div>
-      <div class="card-title" style="font-size:16px;margin-bottom:8px">気になった人を\n1人だけ選んでください</div>
-      <p style="font-size:12px;color:var(--mid);margin-bottom:12px">他の参加者には見えません\n花さんだけが確認します</p>
+      <div class="card-title" style="font-size:16px;margin-bottom:8px">気になった人を1人だけ選んでください</div>
+      <p style="font-size:12px;color:var(--mid);margin-bottom:12px">他の参加者には見えません。花さんだけが確認します</p>
       <div class="plist" id="interested-list"></div>
       <button class="btn btn-primary mt16" id="interested-btn" onclick="submitInterested()">花さんに伝える</button>
     </div>
@@ -579,7 +579,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
     <div class="card" style="max-width:340px">
       <div class="emoji-bg">🧹</div>
       <div class="card-title">片付けの時間です</div>
-      <p class="card-body">みんなで協力して\nきれいにしましょう\n約10分です</p>
+      <p class="card-body">みんなで協力してきれいにしましょう。約10分です</p>
       <div class="timer-circle mt16" id="cleanup-timer"><div class="timer-num" id="cleanup-num">10:00</div></div>
       <button class="btn btn-primary mt16" onclick="startCleanupTimer()">タイマースタート</button>
       <button class="btn btn-outline mt8 btn-sm" onclick="showScreen('s-home');resetHomeMsg()">ホームへ戻る</button>
@@ -622,7 +622,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
   <div class="content">
     <div class="card">
       <div class="card-title">📸 思い出動画</div>
-      <div class="video-warn">⚠️ この動画は1度だけ再生できます\n録画・SNS投稿は禁止です\n（録画や別スマホでの撮影を完全に技術だけで防ぐことはできません。モラルの問題として禁止しています）</div>
+      <div class="video-warn">⚠️ この動画は1度だけ再生できます。録画・SNS投稿は禁止です。（録画や別スマホでの撮影を完全に技術だけで防ぐことはできません。モラルの問題として禁止しています）</div>
       <div id="video-content"></div>
     </div>
   </div>
@@ -1568,19 +1568,15 @@ function _processChat(text){
                 'そこが一番気になってるんだね。';
       if(!CS.askedAbout.includes('consult_cost_compare')){
         CS.askedAbout.push('consult_cost_compare');
-        _botMsgs(
-          ack,
-          '1つだけ参考の話をするね。\nアプリや合コンで毎月2万円使うとして\n3年で72万円になるんだよね。\n一方、相談所なら多くの人が\n9ヶ月以内に結婚する人も多くて\n時間とお金を合わせると\n悪くない選択肢のことも。\n（数字はあくまで例で、実際は花さんに確認してね）\n気になるなら直接聞いてみる？',
-          ['LINEでメッセージする','LINEで電話する','今はいい']
-        );
+        _botMsg(ack);
+        setTimeout(()=>{
+          _botMsg('1つだけ参考の話をするね。\nアプリや合コンで毎月2万円使うとして\n3年で72万円になるんだよね。\n一方、相談所なら多くの人が\n9ヶ月以内に結婚する人も多くて\n時間とお金を合わせると\n悪くない選択肢のことも。\n（数字はあくまで例で、実際は花さんに確認してね）');
+          setTimeout(()=>_askDepth('今の状況、どれくらいの感じかな？'),1200);
+        },600);
       } else {
-        _botMsgs(
-          ack,
-          '料金や進め方は、入会前に\n公式LINEで花さんに確認できるよ\nメッセージでも電話でも大丈夫だよ',
-          ['LINEでメッセージする','LINEで電話する','今はいい']
-        );
+        _botMsg(ack);
+        setTimeout(()=>_askDepth('今の状況、どれくらいの感じかな？'),600);
       }
-      CS.phase='consult';CS.consultOffered=true;
       return;
     }
     if(CS.topic==='ideal_how'||CS.topic==='no_ideal'){
@@ -1993,8 +1989,15 @@ function updateTimeSummary(){
 function showOrgLogin(){showScreen('s-org-login');}
 function orgLogin(){
   const pass=document.getElementById('org-pass').value;
-  if(pass===CONFIG.organizer.passcode){initOrg();showScreen('s-org');}
-  else{toast('パスコードが違います');}
+  if(!pass){toast('パスコードを入力してください');return;}
+  fetch(`${CONFIG.api.BASE_URL}/api/admin-verify.php`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({passcode:pass})
+  }).then(r=>r.json()).then(d=>{
+    if(d.ok){sessionStorage.setItem('bbq_org_pass',pass);initOrg();showScreen('s-org');}
+    else{toast('パスコードが違います');}
+  }).catch(()=>toast('通信エラーが発生しました。再試行してください'));
 }
 const ORG_TAB_LABELS={dates:'日付別',participants:'参加者一覧',votes:'投票集計',interested:'気になった',bbq:'まとめ回答',photo:'写真管理',chat:'配信管理',apilog:'AIログ'};
 function switchOrgTab(btn){
@@ -2079,7 +2082,7 @@ function renderOrgTab(tab){
   } else if(tab==='apilog'){
     c.innerHTML=`<div style="font-size:13px;color:var(--mid);margin-bottom:12px">Gemini API接続ログ（最新50件）</div>
 <div id="apilog-area" style="font-size:12px;line-height:1.7">読み込み中...</div>`;
-    fetch(`${CONFIG.api.BASE_URL}/log.php?passcode=${encodeURIComponent(CONFIG.organizer.passcode)}&lines=50`)
+    fetch(`${CONFIG.api.BASE_URL}/log.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passcode:sessionStorage.getItem('bbq_org_pass')||'',lines:50})})
       .then(r=>r.json())
       .then(d=>{
         if(!d.ok){document.getElementById('apilog-area').textContent='取得失敗: '+d.error;return;}
