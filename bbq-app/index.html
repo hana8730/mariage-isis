@@ -703,6 +703,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
       <button class="org-tab" data-tab="bbq" onclick="switchOrgTab(this)">まとめ</button>
       <button class="org-tab" data-tab="photo" onclick="switchOrgTab(this)">写真</button>
       <button class="org-tab" data-tab="chat" onclick="switchOrgTab(this)">配信</button>
+      <button class="org-tab" data-tab="apilog" onclick="switchOrgTab(this)">AIログ</button>
     </div>
     <div id="org-content"></div>
   </div>
@@ -1310,6 +1311,8 @@ function _intent(text){
   if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間'].some(w=>t.includes(w))) return 'positive';
   // 残りのフリータイム関連
   if(['フリータイム','もっと話したかった','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
+  if(['3回目のデートで終わった','3回目のデートで終わってしまった','3回目のデートで終わり','3回目で終わった','3回で終わった','何回かのデートで終わった','デートで終わってしまった','デートが続かなかった','デートが終わった'].some(w=>t.includes(w))) return 'date_ended';
+  if(['いい人なんですけど','いい人なんですが','いい人なんだけど','いい人だけど成立しなかった','いい人だと思うけど','いい人って言われた','いい人扱いされた'].some(w=>t.includes(w))) return 'ii_hito';
   if(['緊張','話せなかった','言葉が出','あがっ','あがり','うまく話せ','しゃべれな'].some(w=>t.includes(w))) return 'nervous';
   if(['伝えられなかった','伝えたかった','言えなかった','思いを','気持ちを伝','あまりできなかった','伝わらなかった'].some(w=>t.includes(w))) return 'convey';
   if(['自信がない','自信ない','自信がなくて','自分に自信','どうせ私','どうせ自分'].some(w=>t.includes(w))) return 'confidence';
@@ -1511,6 +1514,37 @@ function _processChat(text){
       CS.askedAbout.push('depth');CS.phase='depth';
       return;
     }
+    if(CS.topic==='date_ended'){
+      if(text.includes('いい人なんですけど')){
+        _botMsgs(
+          '「いい人なんですけど」で終わると\n何がいけなかったのか分からなくて\n一番モヤモヤするよね。',
+          'その人との会話、どんな感じだったと思う？',
+          ['会話は盛り上がってた','どちらかというと自分が話してた','何を話せばよいか分からなかった']
+        );
+      } else if(text.includes('連絡が来なくなった')) {
+        _botMsgs('突然連絡が来なくなるのは\n理由も分からなくて、すごくつらいよね。','その人と最後にどんなやり取りをしてたか\n覚えてる？');
+      } else {
+        _askDepth('そうだったんだね、教えてくれてありがとう。');
+      }
+      return;
+    }
+    if(CS.topic==='ii_hito'){
+      const ack=
+        text.includes('盛り上がってた') ? '会話は盛り上がってたのに「いい人なんですけど」って\nそれが一番分からなくて、しんどいよね。' :
+        text.includes('私が話してた') ? 'どちらかというと自分が話してた感じがあったんだね。\nそれって相手を引き出せなかった感じ？' :
+        '何を話せばいいか分からない中で\nよく頑張ったと思うよ。';
+      if(!CS.askedAbout.includes('ii_hito_material')){
+        CS.askedAbout.push('ii_hito_material');
+        _botMsgs(
+          ack,
+          '「いい人で終わる」共通点って\n花さん曰く\n会話が弾まない・でも/だってが多い\n自分の話ばかり・気づかず相手を否定してる\nの4つが多いって。\nほとんどは「気づかず否定」らしいんだけど\n「あっ、私かも」ってなる感じある？',
+          ['ちょっとあるかも','よく分からない','自分は違うと思う']
+        );
+      } else {
+        _askDepth('そうだったんだね。');
+      }
+      return;
+    }
     if(CS.topic==='ghosted'){
       _botMsgs(`${text}んだね。\nそれって、しんどいよね。`,'ドタキャンの後、どんな気持ちになる？');
       return;
@@ -1520,11 +1554,20 @@ function _processChat(text){
                 text.includes('迫られ') ? '入会を迫られそうで不安なんだね。' :
                 text.includes('合うか') ? '自分に合うかどうかが気になってるんだね。' :
                 'そこが一番気になってるんだね。';
-      _botMsgs(
-        ack,
-        '料金や進め方は、入会前に\n公式LINEで花さんに確認できるよ\nメッセージでも電話でも大丈夫だよ',
-        ['LINEでメッセージする','LINEで電話する','今はいい']
-      );
+      if(!CS.askedAbout.includes('consult_cost_compare')){
+        CS.askedAbout.push('consult_cost_compare');
+        _botMsgs(
+          ack,
+          '1つだけ参考の話をするね。\nアプリや合コンで毎月2万円使うとして\n3年で72万円になるんだよね。\n一方、相談所なら多くの人が\n9ヶ月以内に結婚する人も多くて\n時間とお金を合わせると\n悪くない選択肢のことも。\n（数字はあくまで例で、実際は花さんに確認してね）\n気になるなら直接聞いてみる？',
+          ['LINEでメッセージする','LINEで電話する','今はいい']
+        );
+      } else {
+        _botMsgs(
+          ack,
+          '料金や進め方は、入会前に\n公式LINEで花さんに確認できるよ\nメッセージでも電話でも大丈夫だよ',
+          ['LINEでメッセージする','LINEで電話する','今はいい']
+        );
+      }
       CS.phase='consult';CS.consultOffered=true;
       return;
     }
@@ -1583,6 +1626,22 @@ function _processChat(text){
     case 'freetime':
       CS.topic='freetime';CS.phase='drilling';
       _botMsgs('そうだったんだ。もっとゆっくり話したかったんだね。','フリータイムでは、誰かと話せた？',['話せた','あまり話せなかった','話しかけるきっかけがなかった']);
+      break;
+    case 'date_ended':
+      CS.topic='date_ended';CS.phase='drilling';
+      _botMsgs(
+        '3回目まで進んだのに終わると\n期待していた分、寂しいよね。',
+        '終わり方は、どんな感じだった？',
+        ['いい人なんですけどと言われた','連絡が来なくなった','自分から終わらせた','なんとなく自然消滅']
+      );
+      break;
+    case 'ii_hito':
+      CS.topic='ii_hito';CS.phase='drilling';
+      _botMsgs(
+        '「いい人なんですけど」って\n会話は弾んでいたつもりだと\n余計に戸惑うよね。',
+        'その時、相手との会話はどんな感じだった？',
+        ['会話は盛り上がってた','どちらかというと私が話してた','何を話せばよいか分からなかった']
+      );
       break;
     case 'nervous':
       CS.topic='nervous';CS.phase='drilling';
@@ -1909,7 +1968,7 @@ function orgLogin(){
   if(pass===CONFIG.organizer.passcode){initOrg();showScreen('s-org');}
   else{toast('パスコードが違います');}
 }
-const ORG_TAB_LABELS={dates:'日付別',participants:'参加者一覧',votes:'投票集計',interested:'気になった',bbq:'まとめ回答',photo:'写真管理',chat:'配信管理'};
+const ORG_TAB_LABELS={dates:'日付別',participants:'参加者一覧',votes:'投票集計',interested:'気になった',bbq:'まとめ回答',photo:'写真管理',chat:'配信管理',apilog:'AIログ'};
 function switchOrgTab(btn){
   document.querySelectorAll('.org-tab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
@@ -1989,6 +2048,30 @@ function renderOrgTab(tab){
   } else if(tab==='chat'){
     c.innerHTML=`<div class="card-body" style="font-size:13px;line-height:1.9">試作版ではアプリ内のチャット画面で確認できます<br><br>本番では LINE Messaging API を使って<br>指定時間に自動送信する仕組みが必要です<br><br>→ README の「本番化」セクションを参照してください</div>
 <button class="btn btn-primary btn-sm mt16" onclick="initChat();showScreen('s-chat')">チャット画面を開く（テスト）</button>`;
+  } else if(tab==='apilog'){
+    c.innerHTML=`<div style="font-size:13px;color:var(--mid);margin-bottom:12px">Gemini API接続ログ（最新50件）</div>
+<div id="apilog-area" style="font-size:12px;line-height:1.7">読み込み中...</div>`;
+    fetch(`${CONFIG.api.BASE_URL}/log.php?passcode=${encodeURIComponent(CONFIG.organizer.passcode)}&lines=50`)
+      .then(r=>r.json())
+      .then(d=>{
+        if(!d.ok){document.getElementById('apilog-area').textContent='取得失敗: '+d.error;return;}
+        if(!d.lines||!d.lines.length){document.getElementById('apilog-area').textContent='ログはまだありません';return;}
+        document.getElementById('apilog-area').innerHTML=d.lines.map(l=>`
+<div style="background:#fff;border-radius:8px;padding:8px 10px;margin-bottom:6px;border-left:3px solid ${l.ai_source==='gemini'?'#4CAF50':'#FF9800'}">
+  <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+    <span style="font-weight:700;color:${l.ai_source==='gemini'?'#4CAF50':'#FF9800'}">${l.ai_source==='gemini'?'✅ Gemini':'⚠️ モック'}</span>
+    <span style="color:var(--mid)">${l.ts}</span>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px">
+    <span style="background:#E8F5E9;border-radius:4px;padding:1px 6px">状態: ${l.state||'—'}</span>
+    <span style="background:#E3F2FD;border-radius:4px;padding:1px 6px">話題: ${l.topic_type||'none'}</span>
+    <span style="background:#FFF3E0;border-radius:4px;padding:1px 6px">材料: ${l.material||'none'}</span>
+    <span style="background:${l.line_offered?'#FCE4EC':'#F5F5F5'};border-radius:4px;padding:1px 6px">${l.line_offered?'LINE表示':'LINEなし'}</span>
+    ${l.fallback?'<span style="background:#FFF9C4;border-radius:4px;padding:1px 6px">フォールバック</span>':''}
+  </div>
+</div>`).join('')+`<div style="color:var(--mid);font-size:11px;margin-top:8px">合計 ${d.total} 件</div>`;
+      })
+      .catch(e=>{document.getElementById('apilog-area').textContent='通信エラー: '+e.message;});
   }
 }
 function uploadPhotos(input){
@@ -2087,6 +2170,13 @@ function _spawnParticles(){} // 後方互換用（呼ばれても何もしない
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded',()=>{
+  // ?reset=1 で localStorage をクリアして入口へ戻す（確認用URL）
+  if(new URLSearchParams(location.search).has('reset')){
+    localStorage.removeItem('bbq_state');
+    localStorage.removeItem('bbq_session_token');
+    localStorage.removeItem('bbq_all');
+    history.replaceState(null,'',location.pathname);
+  }
   // 同意文
   initRegister();
   updateTimeSummary();
