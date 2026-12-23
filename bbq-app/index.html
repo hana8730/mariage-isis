@@ -436,6 +436,9 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
         <input class="kw-input" id="kw-input" placeholder="キーワードを入力してGO…" onkeydown="if(event.key==='Enter')goKeyword()">
         <button class="kw-btn" onclick="goKeyword()">GO</button>
       </div>
+      <div style="text-align:center;padding-top:4px">
+        <button onclick="showOrgLogin()" style="background:none;border:none;font-size:11px;color:rgba(0,0,0,.35);cursor:pointer;padding:4px 8px">主催者ログイン</button>
+      </div>
     </div>
   </div>
 </section>
@@ -850,7 +853,7 @@ function initRegister(){
   document.getElementById('c2-label').textContent=CONFIG.consent.photoUse;
   document.getElementById('c3-label').textContent=CONFIG.consent.messageOk;
 }
-function submitRegister(){
+async function submitRegister(){
   const code=document.getElementById('r-code').value.trim().toUpperCase();
   const name=document.getElementById('r-name').value.trim();
   const age=parseInt(document.getElementById('r-age').value)||0;
@@ -864,8 +867,23 @@ function submitRegister(){
   if(!gender){toast('性別を選択してください');return;}
   if(!nick){toast('ニックネームを入力してください');return;}
   if(!c1||!c2){toast('同意が必要な項目があります');return;}
+  // 先にユーザー情報を設定（API認証に使うため）
   S.entryCode=code;
   S.user={id:'u_'+Date.now(),name,age,gender,nick,face:0,registered_at:new Date().toLocaleDateString('ja-JP'),consent:{data:c1,photo:c2,msg:document.getElementById('c3').checked}};
+  // APIモードのみコード認証（先に認証して無効なら止める）
+  if(CONFIG.api.USE_PHP_API){
+    const btn=document.querySelector('#s-register .btn-primary');
+    if(btn){btn.disabled=true;btn.textContent='確認中...';}
+    const ok=await bbqApiRegister(code);
+    if(!ok){
+      S.user=null;S.entryCode=null;
+      if(btn){btn.disabled=false;btn.textContent='次へ（5つの質問）';}
+      toast('入場コードが無効です。花さんに確認してください');
+      return;
+    }
+    toast('入場コードを確認しました ✓');
+    if(btn){btn.disabled=false;btn.textContent='次へ（5つの質問）';}
+  }
   S.qIdx=0;
   saveParticipant(S.user);
   save();
@@ -934,17 +952,11 @@ function selectFace(i,el){
   document.querySelectorAll('.av-item').forEach(a=>a.classList.remove('sel'));
   el.classList.add('sel');
 }
-async function submitFace(){
+function submitFace(){
   if(S.selectedFace===null){toast('顔を選んでください');return;}
   S.user.face=S.selectedFace;
   saveParticipant(S.user);
   save();
-  // コードが保存されていればAPIに登録してsession_tokenを取得
-  if(S.entryCode && CONFIG.api.USE_PHP_API && !_getApiToken()){
-    const ok = await bbqApiRegister(S.entryCode);
-    if(ok){ toast('コード認証完了 ✓'); }
-    else { toast('コードが無効です。花さんに確認してください'); }
-  }
   initHome();
   showScreen('s-home');
 }
@@ -1311,7 +1323,7 @@ function _intent(text){
   if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間'].some(w=>t.includes(w))) return 'positive';
   // 残りのフリータイム関連
   if(['フリータイム','もっと話したかった','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
-  if(['3回目のデートで終わった','3回目のデートで終わってしまった','3回目のデートで終わり','3回目で終わった','3回で終わった','何回かのデートで終わった','デートで終わってしまった','デートが続かなかった','デートが終わった'].some(w=>t.includes(w))) return 'date_ended';
+  if(['3回目のデートで終わってしまい','3回目のデートで終わり','3回目のデートで終わった','3回目で終わってしまい','3回目で終わり','3回目で終わった','3回で終わった','何回かのデートで終わってしまい','デートで終わってしまい','デートが続かなかった'].some(w=>t.includes(w))) return 'date_ended';
   if(['いい人なんですけど','いい人なんですが','いい人なんだけど','いい人だけど成立しなかった','いい人だと思うけど','いい人って言われた','いい人扱いされた'].some(w=>t.includes(w))) return 'ii_hito';
   if(['緊張','話せなかった','言葉が出','あがっ','あがり','うまく話せ','しゃべれな'].some(w=>t.includes(w))) return 'nervous';
   if(['伝えられなかった','伝えたかった','言えなかった','思いを','気持ちを伝','あまりできなかった','伝わらなかった'].some(w=>t.includes(w))) return 'convey';
@@ -1778,8 +1790,14 @@ function renderChatChoices(choices){
 function chatChoose(val){
   addBubble('me',val);
   document.getElementById('chat-choices-area').innerHTML='';
-  if(CONFIG.api.USE_PHP_API){ chatChooseAPI(val); }
-  else { setTimeout(()=>_processChat(val),500); }
+  if(CONFIG.api.USE_PHP_API){
+    // depth_checkの3択のみbutton.php経由、それ以外は通常チャット処理
+    const isDepth=['今、悩んでいる','そこまで悩んでいない','そのうち何とかできそう'].some(w=>val.includes(w));
+    if(isDepth){ chatChooseAPI(val); }
+    else { setTimeout(()=>_processChatAPI(val),500); }
+  } else {
+    setTimeout(()=>_processChat(val),500);
+  }
 }
 function chatFreeInput(){
   const v=document.getElementById('chat-free-input').value.trim();
@@ -1874,6 +1892,17 @@ async function bbqApiButton(choice){
 // APIモードのchat処理（_processChatの非同期版）
 async function _processChatAPI(text){
   document.getElementById('chat-choices-area').innerHTML='';
+  // 重要ケースはフロントのルールベースを優先（Geminiが汎用返答するため）
+  const intent=_intent(text);
+  const FRONT_PRIORITY=['date_ended','ii_hito','consult_cost','age_concern','looks_concern','money_concern','self_discover','ghosted','no_encounter','ideal_how','no_ideal'];
+  if(FRONT_PRIORITY.includes(intent)){
+    // 前の話題が残っていたら新しい話題としてリセット
+    if(CS.phase!=='consult'&&CS.phase!=='depth'&&CS.phase!=='done'){
+      CS.phase='opening';CS.topic=null;CS.drillTopic=null;
+    }
+    _processChat(text);
+    return;
+  }
   // session_tokenがなければコードで再取得を試みる
   if(!_getApiToken() && S.entryCode){
     await bbqApiRegister(S.entryCode);
@@ -1910,7 +1939,6 @@ async function _processChatAPI(text){
 
 // depth_checkボタン選択のAPIハンドラ
 async function chatChooseAPI(val){
-  addBubble('me', val);
   document.getElementById('chat-choices-area').innerHTML='';
   let choice = 'decline';
   if(val.includes('今、悩んでいる')) choice = 'consulting';
@@ -2170,12 +2198,18 @@ function _spawnParticles(){} // 後方互換用（呼ばれても何もしない
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded',()=>{
+  const _usp=new URLSearchParams(location.search);
   // ?reset=1 で localStorage をクリアして入口へ戻す（確認用URL）
-  if(new URLSearchParams(location.search).has('reset')){
+  if(_usp.has('reset')){
     localStorage.removeItem('bbq_state');
     localStorage.removeItem('bbq_session_token');
     localStorage.removeItem('bbq_all');
     history.replaceState(null,'',location.pathname);
+  }
+  // ?admin=1 で主催者ログイン画面へ直接遷移
+  if(_usp.has('admin')){
+    history.replaceState(null,'',location.pathname);
+    setTimeout(()=>showScreen('s-org-login'),100);
   }
   // 同意文
   initRegister();
