@@ -1343,7 +1343,7 @@ function _intent(text){
   if(['出会いがない','いい人がいない','いい出会い','続かない','選ばれない','マッチングしない','モテない'].some(w=>t.includes(w))) return 'no_encounter';
   if(['気になる人','いい人がいた','また話したい','また会いたい','マッチングが気になる'].some(w=>t.includes(w))) return 'interested';
   if(['今悩んでいる','今、悩','今悩んでる','悩んでいる','悩んでる','困っている','困ってる','困ってい','困っとる','相談したい','助けて'].some(w=>t.includes(w))) return 'troubled';
-  if(['そこまで悩んでいない','悩んでいない','悩んでない','そこまでじゃない','特に悩んでない'].some(w=>t.includes(w))) return 'not_troubled';
+  if(['そこまで悩んでいない','悩んでいない','悩んでない','そこまでじゃない','特に悩んでない','今は大丈夫','大丈夫だと思う','今は大丈夫です'].some(w=>t.includes(w))) return 'not_troubled';
   if(['なんとかできそう','自分でなんとか','大丈夫そう','なんとかなる'].some(w=>t.includes(w))) return 'can_manage';
   if(['今はいい','今はいいです','大丈夫です','必要ない','いらない','遠慮します'].some(w=>t.includes(w))) return 'decline';
   if(['年齢','歳','もう遅い','遅すぎ','アラフォー','年取った','年齢的に'].some(w=>t.includes(w))) return 'age_concern';
@@ -1561,7 +1561,7 @@ function _processChat(text){
       _botMsgs(
         `そう感じてしまうのも分かるよ。\nでも花さん曰く\n40代・50代の人でも\n3人に1人は結婚できるという\nしっかりしたデータがあるんだって。\n年齢だけで無理と決めなくて大丈夫だよ`,
         '今その気持ち、どれくらいの感じ？',
-        ['今、悩んでいる','そこまで悩んでいない','そのうち何とかできそう']
+        ['今、悩んでいる','少し気になっている','そこまで悩んでいない']
       );
       CS.askedAbout.push('depth');CS.phase='depth';
       return;
@@ -1877,7 +1877,8 @@ function chatFreeInput(){
   document.getElementById('chat-free-input').value='';
   document.getElementById('chat-choices-area').innerHTML='';
   addBubble('me',v);
-  if(CONFIG.api.USE_PHP_API){ _processChatAPI(v); }
+  // シーン流れ中（CS.topicあり）はフロントで処理してPHPセッションを汚染しない
+  if(CONFIG.api.USE_PHP_API&&!CS.topic){ _processChatAPI(v); }
   else { setTimeout(()=>_processChat(v),600); }
 }
 function stopMessages(){
