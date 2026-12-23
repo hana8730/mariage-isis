@@ -1360,11 +1360,20 @@ function _showChoices(choices){
 function _offerConsult(){
   if(CS.consultOffered||CS.consultDeclined)return;
   CS.consultOffered=true;CS.phase='consult';
-  addBubble('them','そっか。その感じ、一人で抱えなくてもいいと思う。');
-  setTimeout(()=>{
-    addBubble('them','花さんに、その話をしてみない？\n公式LINEからメッセージでも\n電話でも大丈夫だよ\nまずは一言だけでもいいよ');
-    setTimeout(()=>_showChoices(['LINEでメッセージする','LINEで電話する','今はいい']),400);
-  },900);
+  const CONSULT_PHRASES={
+    date_ended:'会話の癖や、相手への伝わり方は\n自分だけでは見えにくいところだと思う。\n\n他の視点を取り入れるためにも\n花さんに相談してみたらどうかな？',
+    ii_hito:'会話の癖や、相手への伝わり方は\n自分だけでは見えにくいところだと思う。\n\n他の視点を取り入れるためにも\n花さんに相談してみたらどうかな？',
+    confidence:'自信がない時ほど\n自分だけで考えると\n悪いところばかり見えてしまうよね。\n\n他の考え方を取り入れるためにも\n花さんに相談してみたらどうかな？',
+    looks_concern:'自信がない時ほど\n自分だけで考えると\n悪いところばかり見えてしまうよね。\n\n他の考え方を取り入れるためにも\n花さんに相談してみたらどうかな？',
+    no_encounter:'出会いの作り方は\n今のやり方のままだと\n同じ結果になりやすいところもあると思う。\n\n他の視点を取り入れるためにも\n花さんに相談してみたらどうかな？',
+    consult_cost:'費用のことは\n数字だけ見ると不安が大きくなりやすいよね。\n\n時間と費用を合わせて\n他の視点で見るためにも\n花さんに相談してみたらどうかな？',
+    age_concern:'年齢の不安は\n自分だけで考え続けると\nどんどん大きく見えてしまうことがあるよね。\n\n他の考え方を取り入れるためにも\n花さんに相談してみたらどうかな？',
+    convey:'会話の癖や、相手への伝わり方は\n自分だけでは見えにくいところだと思う。\n\n他の視点を取り入れるためにも\n花さんに相談してみたらどうかな？',
+    ghosted:'ドタキャンや突然の終わりは\n自分だけで理由を探してしまいがちだけど\nパターンを変えるには別の視点が助けになることが多いよ。\n\n花さんに相談してみたらどうかな？',
+  };
+  const phrase=CONSULT_PHRASES[CS.topic]||'今のままだと\n自分だけで考え続けても\n同じところをぐるぐるしてしまうかもしれないね。\n\n他の考えや、他の視点を取り入れるためにも\n花さんに相談してみたらどうかな？';
+  addBubble('them',phrase);
+  setTimeout(()=>_showChoices(['LINEでメッセージする','LINEで電話する','今はいい']),900);
 }
 function _askDepth(context){
   if(CS.askedAbout.includes('depth'))return;
@@ -1430,7 +1439,7 @@ function _processChat(text){
       return;
     }
     CS.consultDeclined=true;CS.phase='done';
-    _botMsg('分かった。無理に勧めないね。\n今日はありがとう、話してくれて嬉しかったよ 🌿');
+    _botMsg('分かった。今日は話してくれてありがとう。\nまた他の視点が欲しくなったら\n花さんに声をかけてね 🌿');
     return;
   }
 
@@ -1738,6 +1747,14 @@ function _processChat(text){
   }
   if(CS.exchanges>=4&&!CS.askedAbout.includes('depth')&&['nervous','convey','confidence','no_encounter','troubled'].includes(CS.topic)){
     setTimeout(()=>_askDepth(),2500);
+  }
+  // 6回超えて深さ確認済みかつ相談未提示→相談誘導
+  if(CS.exchanges>=6&&CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='consult'&&CS.phase!=='done'){
+    setTimeout(()=>_offerConsult(),2000);
+  }
+  // 7回超えて深さ確認未実施→まず深さ確認
+  if(CS.exchanges>=7&&!CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='done'){
+    setTimeout(()=>_askDepth('ここまで話してくれてありがとう。'),1500);
   }
 }
 
