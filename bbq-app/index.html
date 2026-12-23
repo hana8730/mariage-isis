@@ -1311,8 +1311,19 @@ function initVideo(){
 // ============================================================
 // CHAT - 状態管理型会話システム
 // ============================================================
-let CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,askedAbout:[],consultOffered:false,consultDeclined:false};
-function _resetCS(){CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,askedAbout:[],consultOffered:false,consultDeclined:false};}
+let CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,freeWorryCount:0,lastGenRespIdx:-1,askedAbout:[],consultOffered:false,consultDeclined:false};
+function _resetCS(){CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,freeWorryCount:0,lastGenRespIdx:-1,askedAbout:[],consultOffered:false,consultDeclined:false};}
+
+// 悩みワードが含まれるか判定（楽しい感想だけの入力を除外するため）
+function _hasWorryWords(t){
+  return ['悩','困','不安','つら','きつ','苦し','自信','怖','孤','さみし','さびし','寂し','一人','ひとり','焦','諦','あきら','ずっと','続かない','うまく','失敗','断られ','ドタキャン','消え','既読','音信','嫌','年齢','比べ','置いて','合わない'].some(w=>t.includes(w));
+}
+// フロント側で確実に深さ確認を発火（APIの成否に依存しない）
+function _checkForceDepth(){
+  if(CS.freeWorryCount>=6&&!CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='done'&&CS.phase!=='consult'&&CS.phase!=='depth'){
+    setTimeout(()=>_askDepth('ここまでたくさん話してくれてありがとう。'),1800);
+  }
+}
 
 function _intent(text){
   const t=text;
@@ -1381,7 +1392,7 @@ function _askDepth(context){
   if(context)addBubble('them',context);
   setTimeout(()=>{
     addBubble('them','今その悩み、どれくらいの感じ？');
-    setTimeout(()=>_showChoices(['今、悩んでいる','そこまで悩んでいない','そのうち何とかできそう']),400);
+    setTimeout(()=>_showChoices(['今、悩んでいる','少し気になっている','そこまで悩んでいない']),400);
   },context?900:0);
 }
 
@@ -1453,6 +1464,11 @@ function _processChat(text){
   // ---- Phase: depth ----
   if(CS.phase==='depth'){
     if(intent==='troubled'||text.includes('今、悩んでいる')||text.includes('今悩んでいる')){_offerConsult();return;}
+    if(text.includes('少し気になっている')||text.includes('少し気になる')){
+      CS.phase='done';
+      _botMsg('そっか、ちょっと気になってるんだね。\n気が向いたら花さんにも話してみてね\nきっと何かヒントをくれると思うよ 🌿');
+      return;
+    }
     if(intent==='not_troubled'||text.includes('そこまで')||intent==='can_manage'||text.includes('なんとかできそう')){
       // 7回近く話していて悩みが残っている場合は一度だけ軽く出す
       const WORRIED_TOPICS=['date_ended','ii_hito','confidence','looks_concern','no_encounter','consult_cost','age_concern','convey','ghosted','nervous'];
@@ -1762,10 +1778,15 @@ function _processChat(text){
           ['そういうことがあったんだね','具体的にはどんな場面だった？'],
           ['それは大変だったね','今の気持ちを一言で表すとどんな感じ？'],
         ];
-        const _gr=_genResp[CS.exchanges%_genResp.length];
+        // 直前と同じインデックスを避けて連続同一返答を防ぐ
+        let grIdx=CS.exchanges%_genResp.length;
+        if(grIdx===CS.lastGenRespIdx)grIdx=(grIdx+1)%_genResp.length;
+        CS.lastGenRespIdx=grIdx;
+        const _gr=_genResp[grIdx];
         CS.exchanges++;
+        if(_hasWorryWords(text))CS.freeWorryCount++;
         addBubble('them',_gr[0]);
-        setTimeout(()=>addBubble('them',_gr[1]),900);
+        setTimeout(()=>{addBubble('them',_gr[1]);_checkForceDepth();},900);
       }
   }
   if(CS.exchanges>=4&&!CS.askedAbout.includes('depth')&&['nervous','convey','confidence','no_encounter','troubled'].includes(CS.topic)){
@@ -1952,6 +1973,10 @@ async function _processChatAPI(text){
   const data = await bbqApiChat(text);
   if(!data){ _processChat(text); return; }  // API失敗時はフロントのルールベースにフォールバック
 
+  // APIモードでもフロント側で回数を必ずカウント（深さ確認の判定に使う）
+  CS.exchanges++;
+  if(_hasWorryWords(text))CS.freeWorryCount++;
+
   _botMsg(data.reply);
 
   // depth_checkでボタンを表示（CSフラグも同期）
@@ -1959,7 +1984,7 @@ async function _processChatAPI(text){
     CS.phase='depth';
     if(!CS.askedAbout.includes('depth'))CS.askedAbout.push('depth');
     setTimeout(()=>{
-      renderChatChoices(['今、悩んでいる','そこまで悩んでいない','なんとかできそう','今はいい']);
+      renderChatChoices(['今、悩んでいる','少し気になっている','そこまで悩んでいない']);
     }, 800);
     return;
   }
@@ -1981,6 +2006,9 @@ async function _processChatAPI(text){
   if(data.buttons && data.buttons.length > 0){
     setTimeout(()=>renderChatChoices(data.buttons), 800);
   }
+
+  // 通常返答の後でもフロント側の深さ確認を発火チェック（APIの状態に依存しない）
+  setTimeout(()=>_checkForceDepth(), 2000);
 }
 
 // depth_checkボタン選択のAPIハンドラ
