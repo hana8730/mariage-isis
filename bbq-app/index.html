@@ -1456,6 +1456,13 @@ function _processChat(text){
 
   // ---- Phase: done ----
   if(CS.phase==='done'){
+    // 参加者から相談意思のワードが出た場合は断り後でも再開（参加者からの意思表示のみ）
+    const CONSULT_ASK=['花さんに話','どうしたら花さん','花さんどこ','花さんの連絡','相談したい','話してみたい','話せるの','LINE教えて','ライン教えて','連絡したい','連絡先'];
+    if(CONSULT_ASK.some(w=>text.includes(w))){
+      CS.consultDeclined=false;CS.consultOffered=false;
+      _offerConsult();
+      return;
+    }
     if(!CS.consultDeclined&&!CS.consultOffered&&intent==='troubled'){_offerConsult();}
     else{_botMsg(rnd(['そっか、了解！\nまた何かあればいつでも話しかけてね 🌿','うん、分かった！\n気が向いたらいつでも話しかけてね']));}
     return;
@@ -1465,8 +1472,9 @@ function _processChat(text){
   if(CS.phase==='depth'){
     if(intent==='troubled'||text.includes('今、悩んでいる')||text.includes('今悩んでいる')){_offerConsult();return;}
     if(text.includes('少し気になっている')||text.includes('少し気になる')){
-      CS.phase='done';
+      CS.consultOffered=true;CS.phase='consult';
       _botMsg('そっか、ちょっと気になってるんだね。\n気が向いたら花さんにも話してみてね\nきっと何かヒントをくれると思うよ 🌿');
+      setTimeout(()=>_showChoices(['LINEでメッセージする','LINEで電話する','今はいい']),900);
       return;
     }
     if(intent==='not_troubled'||text.includes('そこまで')||intent==='can_manage'||text.includes('なんとかできそう')){
@@ -1759,6 +1767,12 @@ function _processChat(text){
         return;
       }
       if(CS.exchanges===0){
+        // 交際中・温度差の悩みは場面質問に逃げず内容を受け止める
+        const PARTNER_WORDS=['彼女','彼氏','付き合','交際','パートナー','進展がない','温度差','結婚したくない','まだいい','焦ってる','焦ってない'];
+        if(PARTNER_WORDS.some(w=>text.includes(w))){
+          _botMsgs(rnd(['それは複雑な気持ちだね。','そっか、それ悩むよね。']),rnd(['今の状況について、もう少し聞かせてもらえる？\n自分はどんな気持ちでいる？','お互いの温度差って難しいよね。\n自分の正直な気持ち、どうなの？']));
+          return;
+        }
         _botMsg('教えてくれてありがとう。\nもう少し聞いてもいい？\n一番心に残っているのは、どの場面だった？',['ろうそく作り','食事と会話','フリータイム','自己紹介']);
       } else if(CS.exchanges>=3&&!CS.askedAbout.includes('depth')){
         _askDepth(rnd(['そっか、話してくれてありがとう。','なるほどね。']));
