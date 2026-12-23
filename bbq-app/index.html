@@ -1453,8 +1453,21 @@ function _processChat(text){
   // ---- Phase: depth ----
   if(CS.phase==='depth'){
     if(intent==='troubled'||text.includes('今、悩んでいる')||text.includes('今悩んでいる')){_offerConsult();return;}
-    if(intent==='not_troubled'||text.includes('そこまで')){CS.phase='done';_botMsg('そっか、良かった。\n今日の気づきを大事にしてね 🌿');return;}
-    if(intent==='can_manage'||text.includes('なんとかできそう')){CS.phase='done';_botMsg('自分で進めていけそうなんだね。\n今日できたことも、ちゃんとあったと思うよ 🌿');return;}
+    if(intent==='not_troubled'||text.includes('そこまで')||intent==='can_manage'||text.includes('なんとかできそう')){
+      // 7回近く話していて悩みが残っている場合は一度だけ軽く出す
+      const WORRIED_TOPICS=['date_ended','ii_hito','confidence','looks_concern','no_encounter','consult_cost','age_concern','convey','ghosted','nervous'];
+      if(CS.exchanges>=5&&!CS.consultDeclined&&WORRIED_TOPICS.includes(CS.topic)){
+        CS.consultOffered=true;CS.phase='consult';
+        addBubble('them','そっか、今は大丈夫なんだね。\nひとりで抱えなくてもいい悩みかもしれないから\nよかったら花さんにも話してみてね');
+        setTimeout(()=>_showChoices(['LINEでメッセージする','LINEで電話する','今はいい']),900);
+      } else {
+        CS.phase='done';
+        _botMsg(intent==='can_manage'||text.includes('なんとかできそう')
+          ?'自分で進めていけそうなんだね。\n今日できたことも、ちゃんとあったと思うよ 🌿'
+          :'そっか、良かった。\n今日の気づきを大事にしてね 🌿');
+      }
+      return;
+    }
     CS.phase='done';_botMsg('そっか、話してくれてありがとう。\nまた何かあればいつでも話しかけてね 🌿');
     return;
   }
@@ -1748,12 +1761,14 @@ function _processChat(text){
   if(CS.exchanges>=4&&!CS.askedAbout.includes('depth')&&['nervous','convey','confidence','no_encounter','troubled'].includes(CS.topic)){
     setTimeout(()=>_askDepth(),2500);
   }
+  // 悩みがある可能性のあるtopicのみ自動誘導する（楽しい感想だけの人は除外）
+  const AUTO_CONSULT_TOPICS=['date_ended','ii_hito','confidence','looks_concern','no_encounter','consult_cost','age_concern','convey','ghosted','nervous','troubled','self_discover','ideal_how','no_ideal'];
   // 6回超えて深さ確認済みかつ相談未提示→相談誘導
-  if(CS.exchanges>=6&&CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='consult'&&CS.phase!=='done'){
+  if(CS.exchanges>=6&&CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='consult'&&CS.phase!=='done'&&AUTO_CONSULT_TOPICS.includes(CS.topic)){
     setTimeout(()=>_offerConsult(),2000);
   }
   // 7回超えて深さ確認未実施→まず深さ確認
-  if(CS.exchanges>=7&&!CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='done'){
+  if(CS.exchanges>=7&&!CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='done'&&AUTO_CONSULT_TOPICS.includes(CS.topic)){
     setTimeout(()=>_askDepth('ここまで話してくれてありがとう。'),1500);
   }
 }
