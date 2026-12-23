@@ -1593,11 +1593,11 @@ function _processChat(text){
         _botMsg(ack);
         setTimeout(()=>{
           _botMsg('1つだけ参考の話をするね。\nアプリや合コンで毎月2万円使うとして\n3年で72万円になるんだよね。\n一方、相談所なら多くの人が\n9ヶ月以内に結婚する人も多くて\n時間とお金を合わせると\n悪くない選択肢のことも。\n（数字はあくまで例で、実際は花さんに確認してね）');
-          setTimeout(()=>_askDepth('今の状況、どれくらいの感じかな？'),1200);
+          setTimeout(()=>_askDepth(),1200);
         },600);
       } else {
         _botMsg(ack);
-        setTimeout(()=>_askDepth('今の状況、どれくらいの感じかな？'),600);
+        setTimeout(()=>_askDepth(),600);
       }
       return;
     }
@@ -1819,10 +1819,12 @@ function chatChoose(val){
   addBubble('me',val);
   document.getElementById('chat-choices-area').innerHTML='';
   if(CONFIG.api.USE_PHP_API){
-    // depth_checkの3択のみbutton.php経由、それ以外は通常チャット処理
-    const isDepth=['今、悩んでいる','そこまで悩んでいない','そのうち何とかできそう'].some(w=>val.includes(w));
-    if(isDepth){ chatChooseAPI(val); }
-    else { setTimeout(()=>_processChatAPI(val),500); }
+    // depth/consultフェーズのボタンはフロントのCS状態で処理（PHPと非同期になるため）
+    if(CS.phase==='depth'||CS.phase==='consult'){
+      setTimeout(()=>_processChat(val),500);
+    } else {
+      setTimeout(()=>_processChatAPI(val),500);
+    }
   } else {
     setTimeout(()=>_processChat(val),500);
   }
