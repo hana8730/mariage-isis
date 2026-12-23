@@ -1102,7 +1102,7 @@ function cNext(){
   if(S.cIdx>=CONFIG.candleQuestions.length){save();showCandleResult();}
   else{renderCandle();save();}
 }
-function cBack(){if(S.cIdx>0){S.cIdx--;renderCandle();}}
+function cBack(){if(S.cIdx>0){S.cIdx--;renderCandle();}else{showScreen('s-home');resetHomeMsg();}}
 function showCandleResult(){
   const scores={自己表現力:70,ヒアリング力:60,受容力:65,バランス力:55,説得性:50};
   const c=S.candleAnswers;
@@ -1334,8 +1334,10 @@ function _intent(text){
   if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間'].some(w=>t.includes(w))) return 'positive';
   // 残りのフリータイム関連
   if(['フリータイム','もっと話したかった','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
+  // 「3回目のデートを控えている」→ 事前不安としてnervousへ（date_endedとは別扱い）
+  if(['デートを控え','デートの前','デートが近','今度のデート','初めてのデートで','初デートで','今週デート','来週デート'].some(w=>t.includes(w))) return 'nervous';
   if(['3回目のデートで終わってしまい','3回目のデートで終わり','3回目のデートで終わった','3回目で終わってしまい','3回目で終わり','3回目で終わった','3回で終わった','何回かのデートで終わってしまい','デートで終わってしまい','デートが続かなかった',
-      '3回目のデートで','3回目のデート','デートで会話が続かな','デートの会話が続かな','会話が続かなくて','何回かデート','数回のデート','デートが長続きしな','デートがうまくいかな'].some(w=>t.includes(w))) return 'date_ended';
+      '3回目のデートで','3回目のデート','デートで会話が続かな','デートの会話が続かな','会話が続かなくて','何回かデート','数回のデート','デートが長続きしな','デートがうまくいかな'].some(w=>t.includes(w))&&!t.includes('控え')) return 'date_ended';
   if(['いい人なんですけど','いい人なんですが','いい人なんだけど','いい人だけど成立しなかった','いい人だと思うけど','いい人って言われた','いい人扱いされた'].some(w=>t.includes(w))) return 'ii_hito';
   if(['緊張','話せなかった','言葉が出','あがっ','あがり','うまく話せ','しゃべれな'].some(w=>t.includes(w))) return 'nervous';
   if(['伝えられなかった','伝えたかった','言えなかった','思いを','気持ちを伝','あまりできなかった','伝わらなかった'].some(w=>t.includes(w))) return 'convey';
@@ -1771,6 +1773,7 @@ function _processChat(text){
         // 交際中・温度差の悩みは場面質問に逃げず内容を受け止める
         const PARTNER_WORDS=['彼女','彼氏','付き合','交際','パートナー','進展がない','温度差','結婚したくない','まだいい','焦ってる','焦ってない'];
         if(PARTNER_WORDS.some(w=>text.includes(w))){
+          CS.exchanges++;
           _botMsgs(rnd(['それは複雑な気持ちだね。','そっか、それ悩むよね。']),rnd(['今の状況について、もう少し聞かせてもらえる？\n自分はどんな気持ちでいる？','お互いの温度差って難しいよね。\n自分の正直な気持ち、どうなの？']));
           return;
         }
