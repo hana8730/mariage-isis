@@ -339,6 +339,8 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
   <div class="content">
     <div class="card">
       <div class="card-title">参加者登録</div>
+      <div class="fg"><label class="flabel">入場コード（花さんからもらったコード）</label><input class="finput" id="r-code" type="text" placeholder="例：BBQ-2027" autocomplete="off" style="letter-spacing:2px;text-transform:uppercase"></div>
+      <div class="sep"></div>
       <div class="fg"><label class="flabel">本名（主催者のみ確認）</label><input class="finput" id="r-name" type="text" placeholder="山田 花子" autocomplete="name"></div>
       <div class="fg"><label class="flabel">年齢</label><input class="finput" id="r-age" type="number" placeholder="30" min="20" max="60"></div>
       <div class="fg">
@@ -807,7 +809,7 @@ function toast(msg,ms=2000){
   t.textContent=msg;t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),ms);
 }
-function save(){localStorage.setItem('bbq_state',JSON.stringify({user:S.user,step:S.step,answers:S.answers,candleAnswers:S.candleAnswers,bbqAnswers:S.bbqAnswers,selectedFace:S.selectedFace,vote:S.vote,interested:S.interested,videoPlayed:S.videoPlayed,msgStopped:S.msgStopped,freeTime:S.freeTime}));}
+function save(){localStorage.setItem('bbq_state',JSON.stringify({user:S.user,step:S.step,answers:S.answers,candleAnswers:S.candleAnswers,bbqAnswers:S.bbqAnswers,selectedFace:S.selectedFace,vote:S.vote,interested:S.interested,videoPlayed:S.videoPlayed,msgStopped:S.msgStopped,freeTime:S.freeTime,entryCode:S.entryCode}));}
 function saveData(){save();toast('セーブしました！');}
 function loadState(){
   const d=localStorage.getItem('bbq_state');
@@ -848,17 +850,20 @@ function initRegister(){
   document.getElementById('c3-label').textContent=CONFIG.consent.messageOk;
 }
 function submitRegister(){
+  const code=document.getElementById('r-code').value.trim().toUpperCase();
   const name=document.getElementById('r-name').value.trim();
   const age=parseInt(document.getElementById('r-age').value)||0;
   const gender=document.getElementById('r-gender').value;
   const nick=document.getElementById('r-nick').value.trim();
   const c1=document.getElementById('c1').checked;
   const c2=document.getElementById('c2').checked;
+  if(!code){toast('入場コードを入力してください');return;}
   if(!name){toast('本名を入力してください');return;}
   if(!age){toast('年齢を入力してください');return;}
   if(!gender){toast('性別を選択してください');return;}
   if(!nick){toast('ニックネームを入力してください');return;}
   if(!c1||!c2){toast('同意が必要な項目があります');return;}
+  S.entryCode=code;
   S.user={id:'u_'+Date.now(),name,age,gender,nick,face:0,registered_at:new Date().toLocaleDateString('ja-JP'),consent:{data:c1,photo:c2,msg:document.getElementById('c3').checked}};
   S.qIdx=0;
   saveParticipant(S.user);
@@ -928,11 +933,17 @@ function selectFace(i,el){
   document.querySelectorAll('.av-item').forEach(a=>a.classList.remove('sel'));
   el.classList.add('sel');
 }
-function submitFace(){
+async function submitFace(){
   if(S.selectedFace===null){toast('顔を選んでください');return;}
   S.user.face=S.selectedFace;
   saveParticipant(S.user);
   save();
+  // コードが保存されていればAPIに登録してsession_tokenを取得
+  if(S.entryCode && CONFIG.api.USE_PHP_API && !_getApiToken()){
+    const ok = await bbqApiRegister(S.entryCode);
+    if(ok){ toast('コード認証完了 ✓'); }
+    else { toast('コードが無効です。花さんに確認してください'); }
+  }
   initHome();
   showScreen('s-home');
 }
@@ -1804,8 +1815,12 @@ async function bbqApiButton(choice){
 // APIモードのchat処理（_processChatの非同期版）
 async function _processChatAPI(text){
   document.getElementById('chat-choices-area').innerHTML='';
+  // session_tokenがなければコードで再取得を試みる
+  if(!_getApiToken() && S.entryCode){
+    await bbqApiRegister(S.entryCode);
+  }
   const data = await bbqApiChat(text);
-  if(!data){ _botMsg('もう少し聞かせてもらえる？'); return; }  // API失敗時フォールバック
+  if(!data){ _processChat(text); return; }  // API失敗時はフロントのルールベースにフォールバック
 
   _botMsg(data.reply);
 
