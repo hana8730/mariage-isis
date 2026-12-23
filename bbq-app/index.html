@@ -1754,21 +1754,32 @@ function _processChat(text){
       } else if(CS.exchanges>=3&&!CS.askedAbout.includes('depth')){
         _askDepth(rnd(['そっか、話してくれてありがとう。','なるほどね。']));
       } else {
-        addBubble('them',rnd(EMPATHY_LINES));
-        setTimeout(()=>addBubble('them','もう少し話してくれると嬉しいな'),900);
+        // 繰り返し防止: exchangesに応じてバリエーション
+        const _genResp=[
+          ['わぁ〜話してくれてありがとう','もう少し教えてもらえる？\n一番しんどいのはどのあたり？'],
+          ['なるほどな〜','その状況、どれくらい続いてる？'],
+          ['うん、うん','もう少しだけ聞かせてほしいな\n何が一番気になってる？'],
+          ['そういうことがあったんだね','具体的にはどんな場面だった？'],
+          ['それは大変だったね','今の気持ちを一言で表すとどんな感じ？'],
+        ];
+        const _gr=_genResp[CS.exchanges%_genResp.length];
+        addBubble('them',_gr[0]);
+        setTimeout(()=>addBubble('them',_gr[1]),900);
       }
   }
   if(CS.exchanges>=4&&!CS.askedAbout.includes('depth')&&['nervous','convey','confidence','no_encounter','troubled'].includes(CS.topic)){
     setTimeout(()=>_askDepth(),2500);
   }
-  // 悩みがある可能性のあるtopicのみ自動誘導する（楽しい感想だけの人は除外）
+  // 楽しい系・終了系は自動誘導しない
+  const HAPPY_TOPICS=['positive','freetime','interested'];
   const AUTO_CONSULT_TOPICS=['date_ended','ii_hito','confidence','looks_concern','no_encounter','consult_cost','age_concern','convey','ghosted','nervous','troubled','self_discover','ideal_how','no_ideal'];
-  // 6回超えて深さ確認済みかつ相談未提示→相談誘導
-  if(CS.exchanges>=6&&CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='consult'&&CS.phase!=='done'&&AUTO_CONSULT_TOPICS.includes(CS.topic)){
+  const _shouldAutoConsult=!HAPPY_TOPICS.includes(CS.topic)&&CS.phase!=='done';
+  // 6回超えて深さ確認済みかつ相談未提示→相談誘導（topicがnullでも対象）
+  if(CS.exchanges>=6&&CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='consult'&&CS.phase!=='done'&&_shouldAutoConsult){
     setTimeout(()=>_offerConsult(),2000);
   }
-  // 7回超えて深さ確認未実施→まず深さ確認
-  if(CS.exchanges>=7&&!CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='done'&&AUTO_CONSULT_TOPICS.includes(CS.topic)){
+  // 7回超えて深さ確認未実施→まず深さ確認（topicがnullでも対象）
+  if(CS.exchanges>=7&&!CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='done'&&_shouldAutoConsult){
     setTimeout(()=>_askDepth('ここまで話してくれてありがとう。'),1500);
   }
 }
@@ -1942,21 +1953,25 @@ async function _processChatAPI(text){
 
   _botMsg(data.reply);
 
-  // depth_checkでボタンを表示
+  // depth_checkでボタンを表示（CSフラグも同期）
   if(data.state === 'depth_check' && (!data.buttons || data.buttons.length === 0)){
+    CS.phase='depth';
+    if(!CS.askedAbout.includes('depth'))CS.askedAbout.push('depth');
     setTimeout(()=>{
       renderChatChoices(['今、悩んでいる','そこまで悩んでいない','なんとかできそう','今はいい']);
     }, 800);
     return;
   }
 
-  // LINEボタンを表示
+  // LINEボタンを表示（CSフラグも同期）
   if(data.state === 'consult_offered' && data.line_message_url){
+    CS.consultOffered=true;CS.phase='consult';
     const btnStyle='display:block;background:var(--green);color:#fff;border-radius:30px;padding:14px;text-align:center;font-weight:700;text-decoration:none;font-size:16px;margin-bottom:8px';
     setTimeout(()=>{
       document.getElementById('chat-choices-area').innerHTML=
         `<a href="${data.line_message_url}" target="_blank" style="${btnStyle}">LINEでメッセージする</a>
-         <a href="${data.line_call_url}" target="_blank" style="${btnStyle}">LINEで電話する</a>`;
+         <a href="${data.line_call_url}" target="_blank" style="${btnStyle}">LINEで電話する</a>
+         <button class="chat-choice" onclick="chatChoose('今はいい')">今はいい</button>`;
     }, 800);
     return;
   }
