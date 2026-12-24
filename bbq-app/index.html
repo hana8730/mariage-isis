@@ -1356,6 +1356,10 @@ function _intent(text){
   if(['理想の相手に出会うためには','どうすれば理想','理想の相手に出会うには','理想の人に出会うには','理想の人に出会いたい'].some(w=>t.includes(w))) return 'ideal_how';
   if(['理想の相手に出会えない','理想の人に出会えない','理想の相手がいない','理想の人に会えない','理想の人が見つからない'].some(w=>t.includes(w))) return 'no_ideal';
   if(['強みが分からない','強みが見えない','自分の強み','弱みばかり','同じところでつまずく','いつもつまずく','繰り返してしまう','気質が分からない','自分の型','自分に合う相手が分からない'].some(w=>t.includes(w))) return 'self_discover';
+  if(['疲れた','疲れる','面倒','しんどい','消耗','ぐったり','もう嫌','メッセージが面倒','日程調整が面倒','自己紹介の繰り返し','同じ会話','進んだ感じがしない','手応えがない'].some(w=>t.includes(w))) return 'tired';
+  if(['結婚できるか','本当に出会えるか','ちゃんと結婚できる','一生結婚できない','結婚できないかも','このまま独身','一生一人','結婚できるんだろうか'].some(w=>t.includes(w))) return 'future_anxiety';
+  if(['やる気','モチベ','モチベーション','続けられない','続ける気','続けようか','婚活やめたい','婚活疲れ','やめようか','ペースが落ち','気持ちが続かな'].some(w=>t.includes(w))) return 'motivation';
+  if(['時間がない','時間が取れない','予定が合わない','忙しくて','休みがない','なかなか会えない','スケジュールが合わない','仕事が忙し'].some(w=>t.includes(w))) return 'no_time';
   return 'unknown';
 }
 
@@ -1384,6 +1388,10 @@ function _offerConsult(){
     age_concern:'年齢の不安は\n自分だけで考え続けると\nどんどん大きく見えてしまうことがあるよね。\n\n他の考え方を取り入れるためにも\n花さんに相談してみたらどうかな？',
     convey:'会話の癖や、相手への伝わり方は\n自分だけでは見えにくいところだと思う。\n\n他の視点を取り入れるためにも\n花さんに相談してみたらどうかな？',
     ghosted:'ドタキャンや突然の終わりは\n自分だけで理由を探してしまいがちだけど\nパターンを変えるには別の視点が助けになることが多いよ。\n\n花さんに相談してみたらどうかな？',
+    tired:'疲れているのに無理して続けると\n余計しんどくなるよね。\n\n疲れない方法を知ってから動くのが\n実は一番の近道だったりするんだよね。\n花さんに相談してみたらどうかな？',
+    future_anxiety:'不安は一人で考え続けると\nどんどん大きくなる性質があるから\n他の人の話を聞くだけで\n見え方が変わることが多いよ。\n\n花さんに相談してみたらどうかな？',
+    motivation:'モチベーションを維持するって\n自分の意志だけじゃ難しい部分もあるよね。\n仕組みや視点を変えると\n楽に続けられることもあるみたいだよ。\n\n花さんに相談してみたらどうかな？',
+    no_time:'時間がないからこそ\n効率的な方法を知っている人に\n早めに相談するのが一番だったりするよ。\n\n花さんに相談してみたらどうかな？',
   };
   const phrase=CONSULT_PHRASES[CS.topic]||'今のままだと\n自分だけで考え続けても\n同じところをぐるぐるしてしまうかもしれないね。\n\n他の考えや、他の視点を取り入れるためにも\n花さんに相談してみたらどうかな？';
   addBubble('them',phrase);
@@ -1635,6 +1643,61 @@ function _processChat(text){
       _askDepth(`${text}について、もう少し知っていきたいんだね。`);
       return;
     }
+    if(CS.topic==='tired'){
+      if(!CS.askedAbout.includes('tired_material')){
+        CS.askedAbout.push('tired_material');
+        const ack=text.includes('自己紹介') ? '自己紹介の繰り返しって、本当に疲れるよね。' :
+                  text.includes('メッセージ')||text.includes('日程') ? 'メッセージや日程調整ってじわじわ消耗するよね。' :
+                  text.includes('手応え') ? '会っても進んだ感じがしないのって、一番しんどいところだよね。' :
+                  '全部積み重なってしんどくなってるんだね。';
+        _botMsgs(ack,'今日のBBQって、自己紹介を繰り返さずに\n作業の中で自然に話せたと思わない？\nああいう形の出会いの方が疲れにくいんだって');
+        setTimeout(()=>_askDepth(),2000);
+      } else {
+        _askDepth('そうだったんだね。');
+      }
+      return;
+    }
+    if(CS.topic==='future_anxiety'){
+      if(!CS.askedAbout.includes('future_material')){
+        CS.askedAbout.push('future_material');
+        const ack=text.includes('夜') ? 'ふとした夜に不安が来るのは、一番しんどいよね。' :
+                  text.includes('結婚報告') ? '周りの結婚報告って、心に刺さるよね。' :
+                  text.includes('節目') ? '年齢の節目って、色々考えさせられるよね。' :
+                  'ずっと続いてる不安って、見えない重さがあるよね。';
+        _botMsgs(ack,'実は主催者の花さんも\n母子家庭で、自分が結婚できるなんて思ってなかったって言ってたよ\nそんな花さんが今、仲人をやってるから\nどう変わったかを聞いてみるのも面白いかもしれない');
+        setTimeout(()=>_askDepth(),2000);
+      } else {
+        _askDepth('そうだったんだね。');
+      }
+      return;
+    }
+    if(CS.topic==='motivation'){
+      if(!CS.askedAbout.includes('motivation_material')){
+        CS.askedAbout.push('motivation_material');
+        const ack=text.includes('断られ') ? '断られた後ってモチベーションが一番下がるよね。' :
+                  text.includes('費用') ? '費用や手間が気になるとスタミナなくなるよね。' :
+                  text.includes('時間') ? '時間が取れない中で続けるのは大変だよね。' :
+                  '全部積み重なってしんどくなるよね。';
+        _botMsgs(ack,'でも今日のアウサタスって、少しでも使えた場面あった？\n小さくても「できた」が積み重なると\nそこからモチベーションが戻ってくることが多いんだって',['少し使えた','使えなかった','やり方が分からなかった']);
+      } else {
+        _askDepth('そうだったんだね。');
+      }
+      return;
+    }
+    if(CS.topic==='no_time'){
+      if(!CS.askedAbout.includes('no_time_material')){
+        CS.askedAbout.push('no_time_material');
+        const ack=text.includes('仕事') ? '仕事が忙しくて日程が作れないのか。' :
+                  text.includes('休日') ? '休日の使い方に悩んでるんだね。' :
+                  text.includes('予定') ? '相手との予定が合わないのか。' :
+                  '時間のやりくりが難しいんだね。';
+        _botMsgs(ack,'今日みたいな少人数のBBQって\n一度に複数の人と自然に話せるから\n1対1のデートを何度も設定するより\n時間的には効率がいい方法なんだよね');
+        setTimeout(()=>_askDepth(),2000);
+      } else {
+        _askDepth('そうだったんだね。');
+      }
+      return;
+    }
     _botMsgs('そうだったんだね。','その時どんな気持ちだった？');
     return;
   }
@@ -1742,6 +1805,22 @@ function _processChat(text){
         setTimeout(()=>_botMsg('今一番見てみたいのは、どのあたり？',['自分の強み','自分の弱み','つまずいている問題']),1200);
       },900);
       break;
+    case 'tired':
+      CS.topic='tired';CS.phase='drilling';
+      _botMsgs(rnd(['わぁ〜、話してくれてありがとう','そっか、それ聞いてよかった']),'婚活って、体力いるよね。\nどの場面で一番疲れる感じがする？',['自己紹介の繰り返し','メッセージや日程調整','会っても手応えがない','全部まとめてしんどい']);
+      break;
+    case 'future_anxiety':
+      CS.topic='future_anxiety';CS.phase='drilling';
+      _botMsgs(rnd(EMPATHY_LINES),'その不安、いつ一番強くなる感じがする？',['夜ふとした時','周りの結婚報告を聞いた時','年齢の節目を感じた時','ずっと続いている']);
+      break;
+    case 'motivation':
+      CS.topic='motivation';CS.phase='drilling';
+      _botMsgs(rnd(['そっか、それ正直に話してくれてありがとう','わぁ〜それ、ちゃんと向き合ってるんだね']),'止まりたくなるのは、どんな時が多い？',['断られた後','費用や手間が気になった時','時間が取れない時','全体的に疲れた時']);
+      break;
+    case 'no_time':
+      CS.topic='no_time';CS.phase='drilling';
+      _botMsgs(rnd(EMPATHY_LINES),'時間が取りにくいのは、どっちに近い感じ？',['仕事が忙しくて日程が作れない','休日の使い方に悩む','相手との予定が合わない']);
+      break;
     case 'interested':
       CS.topic='interested';
       if(!CS.askedAbout.includes('interested_detail')){
@@ -1805,7 +1884,7 @@ function _processChat(text){
   }
   // 楽しい系・終了系は自動誘導しない
   const HAPPY_TOPICS=['positive','freetime','interested'];
-  const AUTO_CONSULT_TOPICS=['date_ended','ii_hito','confidence','looks_concern','no_encounter','consult_cost','age_concern','convey','ghosted','nervous','troubled','self_discover','ideal_how','no_ideal'];
+  const AUTO_CONSULT_TOPICS=['date_ended','ii_hito','confidence','looks_concern','no_encounter','consult_cost','age_concern','convey','ghosted','nervous','troubled','self_discover','ideal_how','no_ideal','tired','future_anxiety','motivation','no_time'];
   const _shouldAutoConsult=!HAPPY_TOPICS.includes(CS.topic)&&CS.phase!=='done';
   // 6回超えて深さ確認済みかつ相談未提示→相談誘導（topicがnullでも対象）
   if(CS.exchanges>=6&&CS.askedAbout.includes('depth')&&!CS.consultOffered&&!CS.consultDeclined&&CS.phase!=='consult'&&CS.phase!=='done'&&_shouldAutoConsult){
@@ -1983,7 +2062,7 @@ async function _processChatAPI(text){
   }
   // 重要ケースはフロントのルールベースを優先（Geminiが汎用返答するため）
   const intent=_intent(text);
-  const FRONT_PRIORITY=['date_ended','ii_hito','consult_cost','age_concern','looks_concern','money_concern','self_discover','ghosted','no_encounter','ideal_how','no_ideal','nervous','troubled','confidence','convey'];
+  const FRONT_PRIORITY=['date_ended','ii_hito','consult_cost','age_concern','looks_concern','money_concern','self_discover','ghosted','no_encounter','ideal_how','no_ideal','nervous','troubled','confidence','convey','tired','future_anxiety','motivation','no_time'];
   if(FRONT_PRIORITY.includes(intent)){
     // 前の話題が残っていたら新しい話題としてリセット
     if(CS.phase!=='consult'&&CS.phase!=='depth'&&CS.phase!=='done'){
