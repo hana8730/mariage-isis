@@ -2352,7 +2352,7 @@ function switchOrgTab(btn){
   renderOrgTab(btn.dataset.tab);
 }
 function initOrg(){
-  document.getElementById('org-tabs').querySelectorAll('button').forEach(b=>b.style.cssText='background:#fff;border:2px solid #ddd;border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap');
+  document.getElementById('org-tabs').querySelectorAll('button').forEach(b=>b.style.cssText='background:#fff;color:#333;border:2px solid #ddd;border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap');
   document.querySelector('.org-tab.active').style.cssText='background:var(--green);color:#fff;border:2px solid var(--green);border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap';
   renderOrgTab('dates');
 }
@@ -2402,7 +2402,7 @@ function renderOrgTab(tab){
     c.innerHTML='<div style="color:var(--mid);font-size:13px">読み込み中...</div>';
     const pass=sessionStorage.getItem('bbq_org_pass')||'';
     const today=new Date().toISOString().slice(0,10);
-    fetch(`${CONFIG.BASE_URL}/api/admin-mid-vote.php`,{
+    fetch(`${CONFIG.api.BASE_URL}/api/admin-mid-vote.php`,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({passcode:pass,date:today})
     }).then(r=>r.json()).then(d=>{
