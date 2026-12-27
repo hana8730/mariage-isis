@@ -1467,10 +1467,10 @@ function _intent(text){
   if(['顔','容姿','見た目','ルックス','かわいくない','可愛くない','イケメン','イケメンじゃない','外見','写真うつり','顔に自信','ブス','ファッション','写真写り','写真の写り','服装に自信'].some(w=>t.includes(w))) return 'looks_concern';
   if(['年収','収入','給料','稼ぎ','経済的','生活できる'].some(w=>t.includes(w))) return 'money_concern';
   if(['ドタキャン','すっぽかし','約束を破','待ちぼうけ','キャンセルされ'].some(w=>t.includes(w))) return 'ghosted';
-  // 婚活費用の悩み（「相談所」なしでも「費用がかかる・お金がかかる・高い」等で判定）
-  if(['費用がかかる','費用が高','お金がかかる','婚活費用','高くて','入会費','月会費'].some(w=>t.includes(w))) return 'consult_cost';
+  // 婚活費用の悩み（丁寧形「かかります」も含むよう語幹で判定）
+  if(['費用がかか','費用が高','お金がかか','婚活費用','高くて','入会費','月会費'].some(w=>t.includes(w))) return 'consult_cost';
   if((t.includes('相談所')||t.includes('結婚相談'))&&['高そう','高い','費用','料金','値段','入会費','月','敷居','ハードル','怖','迫られ','怪しい','お金'].some(w=>t.includes(w))) return 'consult_cost';
-  if(t.includes('お金')&&['かかる','高い','払えない','なくて','ない'].some(w=>t.includes(w))) return 'consult_cost';
+  if(t.includes('お金')&&['かかる','かかり','高い','払えない','なくて','ない'].some(w=>t.includes(w))) return 'consult_cost';
   if(['理想の相手に出会うためには','どうすれば理想','理想の相手に出会うには','理想の人に出会うには','理想の人に出会いたい'].some(w=>t.includes(w))) return 'ideal_how';
   if(['理想の相手に出会えない','理想の人に出会えない','理想の相手がいない','理想の人に会えない','理想の人が見つからない'].some(w=>t.includes(w))) return 'no_ideal';
   if(['強みが分からない','強みが見えない','自分の強み','弱みばかり','同じところでつまずく','いつもつまずく','繰り返してしまう','気質が分からない','自分の型','自分に合う相手が分からない'].some(w=>t.includes(w))) return 'self_discover';
@@ -1695,16 +1695,11 @@ function _processChat(text){
     if(CS.topic==='no_encounter'){
       if(!CS.askedAbout.includes('no_encounter_material')){
         CS.askedAbout.push('no_encounter_material');
-        if(text.includes('出会う機会')||text.includes('機会が少ない')){
-          _botMsgs('出会う機会そのものが少ないんだね。',`参考に1つ。\n${IBJ_DATA.case41}`);
-          setTimeout(()=>_askDepth(),2000);
-        } else if(text.includes('続かない')||text.includes('会っても')){
-          _botMsgs('会えてもその先が続かないのか。',`参考に1つ。\n${IBJ_DATA.pace}`);
-          setTimeout(()=>_askDepth(),2000);
-        } else {
-          _botMsgs('自分に合う人がどんな人か、まだピンときてない感じかな。',`参考に1つ。\n${IBJ_DATA.pace}`);
-          setTimeout(()=>_askDepth(),2000);
-        }
+        const ack=text.includes('出会う機会')||text.includes('機会が少ない') ? '出会う機会そのものが少ないんだね。' :
+                  text.includes('続かない')||text.includes('会っても') ? '会えてもその先が続かないのか。' :
+                  '自分に合う人がどんな人か、まだピンときてない感じかな。';
+        _botMsgs(ack,`参考に1つ。\n${IBJ_DATA.pace}`);
+        setTimeout(()=>_askDepth(),2000);
       } else {
         _askDepth('そうだったんだね。');
       }
