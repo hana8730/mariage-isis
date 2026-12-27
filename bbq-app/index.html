@@ -37,7 +37,9 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
 #s-home     .fantasy-bg{background-image:url('bg/bg01.jpg')}/* 森の小道 */
 #s-rules    .fantasy-bg{background-image:url('bg/bg04.jpg')}/* 川と木の橋 */
 #s-story    .fantasy-bg{background-image:url('bg/bg02.jpg')}/* 滝と池 */
-#s-vote     .fantasy-bg{background-image:url('bg/bg10.jpg')}/* バラの庭 */
+#s-vote     .fantasy-bg,
+#s-mid-vote .fantasy-bg,
+#s-mid-vote-done .fantasy-bg{background-image:url('bg/bg10.jpg')}/* バラの庭 */
 #s-candle   .fantasy-bg{background-image:url('bg/bg06.jpg')}/* ろうそく工房 */
 #s-meal     .fantasy-bg,
 #s-ausatas  .fantasy-bg{background-image:url('bg/bg05.jpg')}/* BBQ広場 */
@@ -190,6 +192,9 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
 .plist-item .pname{font-size:15px;font-weight:700;color:var(--text)}
 .plist-item .pnick{font-size:12px;color:var(--mid)}
 .plist-item .pcheck{margin-left:auto;font-size:22px}
+.mv-badge{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.mv-b1{background:#E8F5E9;color:#2D7A3A;border:1.5px solid #2D7A3A}
+.mv-b2{background:#E3F2FD;color:#1565C0;border:1.5px solid #1565C0}
 
 /* ===== AUSATAS CARDS ===== */
 .aus-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
@@ -485,6 +490,33 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
   </div>
 </section>
 
+<!-- ===== MID-VOTE (フリータイム希望) ===== -->
+<section class="screen" id="s-mid-vote">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">🤝 フリータイム希望</div>
+      <p class="card-body" style="margin-bottom:12px">もう少し話したい人を選んでね<br><span style="font-size:12px;color:#888">第1・第2希望を最大2人まで選べます</span></p>
+      <div class="plist mt8" id="mid-vote-list"></div>
+      <button class="btn btn-outline mt16" id="mid-vote-skip-btn" onclick="toggleMidVoteSkip()" style="width:100%;font-size:14px">今日は選ばない</button>
+      <button class="btn btn-primary mt12" id="mid-vote-submit" onclick="submitMidVote()">送信する</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MID-VOTE DONE ===== -->
+<section class="screen" id="s-mid-vote-done">
+  <div class="fantasy-bg"></div>
+  <div class="content">
+    <div class="card" style="text-align:center;padding:32px 20px">
+      <div style="font-size:40px;margin-bottom:12px">✅</div>
+      <div class="card-title">受け付けました</div>
+      <p class="card-body">フリータイムの順番は<br>主催者が案内します</p>
+      <button class="btn btn-outline mt20" onclick="showScreen('s-home');resetHomeMsg()">ホームに戻る</button>
+    </div>
+  </div>
+</section>
+
 <!-- ===== CANDLE (ろうそく) ===== -->
 <section class="screen" id="s-candle">
   <div class="fantasy-bg"></div>
@@ -701,7 +733,7 @@ html,body{height:100%;background:#1A3A1A;font-family:'Hiragino Maru Gothic Pro',
     <div id="org-tabs" style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px">
       <button class="org-tab active" data-tab="dates" onclick="switchOrgTab(this)">日付</button>
       <button class="org-tab" data-tab="participants" onclick="switchOrgTab(this)">参加者</button>
-      <button class="org-tab" data-tab="votes" onclick="switchOrgTab(this)">投票</button>
+      <button class="org-tab" data-tab="votes" onclick="switchOrgTab(this)">中間投票</button>
       <button class="org-tab" data-tab="interested" onclick="switchOrgTab(this)">気になった</button>
       <button class="org-tab" data-tab="bbq" onclick="switchOrgTab(this)">まとめ</button>
       <button class="org-tab" data-tab="photo" onclick="switchOrgTab(this)">写真</button>
@@ -987,7 +1019,8 @@ function goKeyword(kw){
     'ろうそく':initCandle,'ロウソク':initCandle,'キャンドル':initCandle,
     'アウサタス':initAusatas,'あうさたす':initAusatas,
     'BBQ':initBBQ,'bbq':initBBQ,'バーベキュー':initBBQ,'ばーべきゅー':initBBQ,
-    '自己紹介':()=>initVote(),'投票':()=>initVote(),
+    '自己紹介':()=>initVote(),
+    '投票':()=>initMidVote(),
     '食事':()=>showScreen('s-meal'),'ご飯':()=>showScreen('s-meal'),
     'フリー':()=>{initFree();showScreen('s-free');},'フリータイム':()=>{initFree();showScreen('s-free');},
     '片付け':()=>showScreen('s-cleanup'),'かたづけ':()=>showScreen('s-cleanup'),
@@ -1071,6 +1104,86 @@ function submitVote(){
   save();
   toast('投票しました！');
   setTimeout(()=>{showScreen('s-home');resetHomeMsg();},1200);
+}
+
+// ============================================================
+// MID-VOTE（フリータイム希望・中間投票）
+// pref1/pref2: 参加者ID, skipMode: true のいずれか
+// ============================================================
+let MV={pref1:null,pref2:null,skip:false};
+function initMidVote(){
+  MV={pref1:null,pref2:null,skip:false};
+  // PHP側から自分の既存投票データを取得して復元
+  const st=S.session_token;
+  if(st&&CONFIG.USE_PHP_API){
+    fetch(`${CONFIG.BASE_URL}/api/mid-vote.php?token=${encodeURIComponent(st)}`)
+      .then(r=>r.json()).then(d=>{
+        if(d.pref1)MV.pref1=d.pref1;
+        if(d.pref2)MV.pref2=d.pref2;
+        if(d.skip)MV.skip=d.skip;
+        _renderMidVoteList();
+      }).catch(()=>_renderMidVoteList());
+  } else {
+    _renderMidVoteList();
+  }
+  showScreen('s-mid-vote');
+}
+function _renderMidVoteList(){
+  const me=S.user;
+  if(!me){document.getElementById('mid-vote-list').innerHTML='<p style="color:#888;font-size:13px">登録情報が見つかりません</p>';return;}
+  const myGender=me.gender;
+  const others=getParticipants().filter(p=>p.id!==me.id&&p.gender!==myGender);
+  if(others.length===0){
+    document.getElementById('mid-vote-list').innerHTML='<p style="color:#888;font-size:13px">まだ異性の参加者データがありません</p>';
+    return;
+  }
+  document.getElementById('mid-vote-list').innerHTML=others.map(p=>{
+    const badge=MV.pref1===p.id?'<span class="mv-badge mv-b1">① 第1希望</span>':
+                MV.pref2===p.id?'<span class="mv-badge mv-b2">② 第2希望</span>':'';
+    return `<div class="plist-item${(MV.pref1===p.id||MV.pref2===p.id)?' sel':''}" id="mv-${p.id}" onclick="selectMidVote('${p.id}')">
+  <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0">${avatarSVG(p)}</div>
+  <div><div class="pname">${p.nick}</div></div>
+  ${badge}
+</div>`;
+  }).join('');
+  // スキップボタンの状態
+  const skipBtn=document.getElementById('mid-vote-skip-btn');
+  if(skipBtn)skipBtn.style.background=MV.skip?'#e8f5e9':'';
+}
+function selectMidVote(id){
+  if(MV.skip)return;
+  if(MV.pref1===id){MV.pref1=MV.pref2;MV.pref2=null;}
+  else if(MV.pref2===id){MV.pref2=null;}
+  else if(!MV.pref1){MV.pref1=id;}
+  else if(!MV.pref2){MV.pref2=id;}
+  else{toast('第1・第2希望が埋まっています。選び直すには選んだ人を再度タップしてください');}
+  _renderMidVoteList();
+}
+function toggleMidVoteSkip(){
+  MV.skip=!MV.skip;
+  if(MV.skip){MV.pref1=null;MV.pref2=null;}
+  _renderMidVoteList();
+}
+async function submitMidVote(){
+  if(!MV.skip&&!MV.pref1){toast('希望する人を選ぶか「今日は選ばない」を選んでください');return;}
+  const token=S.session_token;
+  if(CONFIG.USE_PHP_API&&token){
+    try{
+      const r=await fetch(`${CONFIG.BASE_URL}/api/mid-vote.php`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token,pref1:MV.pref1||null,pref2:MV.pref2||null,skip:MV.skip})
+      });
+      const d=await r.json();
+      if(!d.ok){toast('送信に失敗しました。もう一度お試しください');return;}
+    }catch(e){toast('送信に失敗しました');return;}
+  } else {
+    // ローカル保存（モック）
+    let mv=JSON.parse(localStorage.getItem('bbq_mid_votes')||'{}');
+    if(S.user)mv[S.user.id]={pref1:MV.pref1,pref2:MV.pref2,skip:MV.skip};
+    localStorage.setItem('bbq_mid_votes',JSON.stringify(mv));
+  }
+  showScreen('s-mid-vote-done');
 }
 
 // ============================================================
@@ -1375,6 +1488,15 @@ function _showChoices(choices){
   document.getElementById('chat-choices-area').innerHTML='';
   if(choices&&choices.length) renderChatChoices(choices);
 }
+// IBJ統計・実績素材ライブラリ（1トピック1素材のみ使用）
+const IBJ_DATA={
+  ratio:'IBJで活動を終えた人を見ると、成婚して退会した人はおよそ3人に1人です。年代で差はありますが、30代前半までは35%前後あります',
+  pace:'成婚した人は平均11回お見合いしています。月に3〜5件申し込むペースで動いた人が多いです',
+  period:'入会から成婚退会までは平均7〜9か月、交際が始まってからは約4か月です',
+  cost:'例えば毎月2万円かけて3年続くと72万円です。相談所は期間の目安がある分、総額の見通しが立てやすいです',
+  omiai:'目安として、10件申し込むと1件くらいお見合いにつながるイメージです。だからこそ、写真とプロフィールで選ばれる土台が大事です',
+  case41:'アプリで半年出会えなかった41歳の女性が、1週間で11人からお見合いのお申し込みを受けて、3人と同時にお付き合いし、8ヶ月でご成婚した例があります',
+};
 function _offerConsult(){
   if(CS.consultOffered||CS.consultDeclined)return;
   CS.consultOffered=true;CS.phase='consult';
@@ -1557,19 +1679,37 @@ function _processChat(text){
                 text.includes('ファッション')||text.includes('服装') ? '服装やファッションのことが気になってるんだね。' :
                 text.includes('写真') ? '写真の撮り方が気になってるんだね。' :
                 '見た目のことが気になってるんだね。';
-      _askDepth(ack);
+      if(!CS.askedAbout.includes('looks_material')){
+        CS.askedAbout.push('looks_material');
+        _botMsgs(ack,`参考に1つ。\n${IBJ_DATA.omiai}`);
+        setTimeout(()=>_askDepth(),2000);
+      } else {
+        _askDepth(ack);
+      }
       return;
     }
     if(CS.topic==='no_encounter'){
-      if(text.includes('出会う機会')||text.includes('機会が少ない')){_botMsgs('出会う機会そのものが少ないんだね。','どんな場所や方法なら出会えそうだと思う？');}
-      else if(text.includes('続かない')||text.includes('会っても')){_botMsgs('会えてもその先が続かないのか。','どのタイミングで続かなくなることが多い？');}
-      else{_botMsgs('自分に合う人がどんな人か、まだピンときてない感じかな。','今日話した人の中で、なんとなく話しやすかった人はいた？',['いた','いなかった']);}
+      if(!CS.askedAbout.includes('no_encounter_material')){
+        CS.askedAbout.push('no_encounter_material');
+        if(text.includes('出会う機会')||text.includes('機会が少ない')){
+          _botMsgs('出会う機会そのものが少ないんだね。',`参考に1つ。\n${IBJ_DATA.case41}`);
+          setTimeout(()=>_askDepth(),2000);
+        } else if(text.includes('続かない')||text.includes('会っても')){
+          _botMsgs('会えてもその先が続かないのか。',`参考に1つ。\n${IBJ_DATA.pace}`);
+          setTimeout(()=>_askDepth(),2000);
+        } else {
+          _botMsgs('自分に合う人がどんな人か、まだピンときてない感じかな。',`参考に1つ。\n${IBJ_DATA.pace}`);
+          setTimeout(()=>_askDepth(),2000);
+        }
+      } else {
+        _askDepth('そうだったんだね。');
+      }
       return;
     }
     if(CS.topic==='age_concern'){
       // ユーザーが理由を答えた → 花さんのデータを共有してdepth check
       _botMsgs(
-        `そう感じてしまうのも分かるよ。\nでも花さん曰く\n40代・50代の人でも\n3人に1人は結婚できるという\nしっかりしたデータがあるんだって。\n年齢だけで無理と決めなくて大丈夫だよ`,
+        `そう感じてしまうのも分かるよ。\n${IBJ_DATA.ratio}。\n年齢だけで無理と決めなくて大丈夫だよ。\n\n実際、${IBJ_DATA.case41}`,
         '今その気持ち、どれくらいの感じ？',
         ['今、悩んでいる','少し気になっている','そこまで悩んでいない']
       );
@@ -1608,7 +1748,13 @@ function _processChat(text){
       return;
     }
     if(CS.topic==='ghosted'){
-      _botMsgs(`${text}んだね。\nそれって、しんどいよね。`,'ドタキャンの後、どんな気持ちになる？');
+      if(!CS.askedAbout.includes('ghosted_material')){
+        CS.askedAbout.push('ghosted_material');
+        _botMsgs(`${text}んだね。\nそれって、しんどいよね。`,`ドタキャンの後、どんな気持ちになる？`);
+      } else {
+        _botMsgs(`${text}んだね。`,`参考に1つ。\n${IBJ_DATA.omiai}`);
+        setTimeout(()=>_askDepth(),2000);
+      }
       return;
     }
     if(CS.topic==='consult_cost'){
@@ -1620,7 +1766,7 @@ function _processChat(text){
         CS.askedAbout.push('consult_cost_compare');
         _botMsg(ack);
         setTimeout(()=>{
-          _botMsg('1つだけ参考の話をするね。\nアプリや合コンで毎月2万円使うとして\n3年で72万円になるんだよね。\n一方、相談所なら多くの人が\n9ヶ月以内に結婚する人も多くて\n時間とお金を合わせると\n悪くない選択肢のことも。\n（数字はあくまで例で、実際は花さんに確認してね）');
+          _botMsg(`1つだけ参考の話をするね。\n${IBJ_DATA.cost}\n（実際の数字は花さんに確認してね）`);
           setTimeout(()=>_askDepth(),1200);
         },600);
       } else {
@@ -1650,7 +1796,7 @@ function _processChat(text){
                   text.includes('メッセージ')||text.includes('日程') ? 'メッセージや日程調整ってじわじわ消耗するよね。' :
                   text.includes('手応え') ? '会っても進んだ感じがしないのって、一番しんどいところだよね。' :
                   '全部積み重なってしんどくなってるんだね。';
-        _botMsgs(ack,'今日のBBQって、自己紹介を繰り返さずに\n作業の中で自然に話せたと思わない？\nああいう形の出会いの方が疲れにくいんだって');
+        _botMsgs(ack,`今日のBBQって、自己紹介を繰り返さずに\n作業の中で自然に話せたと思わない？\nああいう形の出会いの方が疲れにくいんだって。\n\n参考に1つ。\n${IBJ_DATA.period}`);
         setTimeout(()=>_askDepth(),2000);
       } else {
         _askDepth('そうだったんだね。');
@@ -1664,7 +1810,7 @@ function _processChat(text){
                   text.includes('結婚報告') ? '周りの結婚報告って、心に刺さるよね。' :
                   text.includes('節目') ? '年齢の節目って、色々考えさせられるよね。' :
                   'ずっと続いてる不安って、見えない重さがあるよね。';
-        _botMsgs(ack,'実は主催者の花さんも\n母子家庭で、自分が結婚できるなんて思ってなかったって言ってたよ\nそんな花さんが今、仲人をやってるから\nどう変わったかを聞いてみるのも面白いかもしれない');
+        _botMsgs(ack,`実は主催者の花さんも\n母子家庭で、自分が結婚できるなんて思ってなかったって言ってたよ。\n\n${IBJ_DATA.ratio}。\n不安があっても、実際に結婚できた人はたくさんいるよ`);
         setTimeout(()=>_askDepth(),2000);
       } else {
         _askDepth('そうだったんだね。');
@@ -1692,7 +1838,7 @@ function _processChat(text){
                   text.includes('休日') ? '休日の使い方に悩んでるんだね。' :
                   text.includes('予定') ? '相手との予定が合わないのか。' :
                   '時間のやりくりが難しいんだね。';
-        _botMsgs(ack,'今日みたいな少人数のBBQって\n一度に複数の人と自然に話せるから\n1対1のデートを何度も設定するより\n時間的には効率がいい方法なんだよね');
+        _botMsgs(ack,`今日みたいな少人数のBBQって\n一度に複数の人と自然に話せるから\n1対1のデートを何度も設定するより\n時間的には効率がいい方法なんだよね。\n\n参考に1つ。\n${IBJ_DATA.period}`);
         setTimeout(()=>_askDepth(),2000);
       } else {
         _askDepth('そうだったんだね。');
@@ -2006,6 +2152,7 @@ async function bbqApiRegister(code){
     code,
     nick: S.user?.nick || '匿名',
     age_range: S.user?.age ? `${Math.floor(S.user.age/10)*10}代` : '',
+    gender: S.user?.gender || '',
     answers_summary: _buildAnswersSummary(),
   };
   try {
@@ -2238,13 +2385,73 @@ function renderOrgTab(tab){
   </div>
 </div>`).join('');
   } else if(tab==='votes'){
-    const votes=JSON.parse(localStorage.getItem('bbq_votes')||'{}');
-    const count={};
-    Object.values(votes).forEach(id=>{count[id]=(count[id]||0)+1;});
-    const sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,3);
-    c.innerHTML=`<div style="font-size:14px;font-weight:900;color:var(--green);margin-bottom:12px">投票トップ3</div>`+
-    sorted.map(([id,n],i)=>{const p=all.find(x=>x.id===id)||{nick:id};return `<div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px"><div style="font-size:24px">${['🥇','🥈','🥉'][i]}</div><div style="flex:1;font-weight:700">${p.nick}</div><div style="font-size:18px;font-weight:900;color:var(--green)">${n}票</div></div>`;}).join('')+
-    `<div style="margin-top:12px;font-size:13px;color:var(--mid)">投票数：${Object.keys(votes).length}件</div>`;
+    c.innerHTML='<div style="color:var(--mid);font-size:13px">読み込み中...</div>';
+    const pass=sessionStorage.getItem('bbq_org_pass')||'';
+    const today=new Date().toISOString().slice(0,10);
+    fetch(`${CONFIG.BASE_URL}/api/admin-mid-vote.php`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({passcode:pass,date:today})
+    }).then(r=>r.json()).then(d=>{
+      if(!d.ok){c.innerHTML='<div style="color:red;font-size:13px">取得失敗</div>';return;}
+      const list=d.list||[];
+      if(!list.length){c.innerHTML='<div style="color:var(--mid)">参加者がいません</div>';return;}
+      const males=list.filter(p=>p.gender==='male');
+      const females=list.filter(p=>p.gender==='female'||p.gender==='female'||p.gender!=='male');
+      // 両想い検出
+      const mutuals=[];
+      list.forEach(a=>{
+        list.forEach(b=>{
+          if(a.token!==b.token&&a.gender!==b.gender){
+            const aWantsB=a.pref1_token===b.token||a.pref2_token===b.token;
+            const bWantsA=b.pref1_token===a.token||b.pref2_token===a.token;
+            if(aWantsB&&bWantsA){
+              const key=[a.token,b.token].sort().join('|');
+              if(!mutuals.find(m=>m.key===key))mutuals.push({key,nickA:a.nick,nickB:b.nick,a1:a.pref1_token===b.token,b1:b.pref1_token===a.token});
+            }
+          }
+        });
+      });
+      // 人気カウント
+      const pop={};
+      list.forEach(p=>{
+        [p.pref1_token,p.pref2_token].filter(Boolean).forEach(id=>{pop[id]=(pop[id]||0)+1;});
+      });
+      const popSorted=Object.entries(pop).sort((a,b)=>b[1]-a[1]);
+      function rowHtml(p){
+        const badge=p.skip?'<span style="font-size:11px;background:#eee;border-radius:8px;padding:1px 6px">今日は選ばない</span>':
+                    !p.submitted?'<span style="font-size:11px;background:#FFF3E0;border-radius:8px;padding:1px 6px;color:#E65100">未送信</span>':'';
+        const isMutual1=p.pref1_token&&mutuals.find(m=>m.key.includes(p.token)&&m.key.includes(p.pref1_token));
+        const isMutual2=p.pref2_token&&mutuals.find(m=>m.key.includes(p.token)&&m.key.includes(p.pref2_token));
+        return `<div style="padding:8px 4px;border-bottom:1px solid #f0f0f0;font-size:13px">
+          <span style="font-weight:700">${p.nick}</span>${badge}
+          <div style="margin-top:3px;color:var(--mid)">
+            第1希望：${p.pref1_nick?`<b>${p.pref1_nick}</b>${isMutual1?' 💕':''}`:'—'} &nbsp;
+            第2希望：${p.pref2_nick?`<b>${p.pref2_nick}</b>${isMutual2?' 💕':''}`:'—'}
+          </div>
+        </div>`;
+      }
+      let html='';
+      if(mutuals.length){
+        html+=`<div style="background:#E8F5E9;border-radius:10px;padding:10px 12px;margin-bottom:12px">
+          <div style="font-weight:900;font-size:13px;color:var(--green);margin-bottom:6px">💕 両想い</div>
+          ${mutuals.map(m=>`<div style="font-size:13px;padding:3px 0">${m.nickA} ⇄ ${m.nickB}${m.a1&&m.b1?' （両者とも第1希望）':''}</div>`).join('')}
+        </div>`;
+      }
+      html+=`<div style="font-weight:900;font-size:13px;color:var(--green);margin:12px 0 6px">👨 男性ベース</div>`;
+      html+=males.map(rowHtml).join('');
+      html+=`<div style="font-weight:900;font-size:13px;color:var(--green);margin:12px 0 6px">👩 女性ベース</div>`;
+      html+=females.map(rowHtml).join('');
+      if(popSorted.length){
+        html+=`<div style="font-weight:900;font-size:13px;color:var(--green);margin:12px 0 6px">🌟 人気（希望が集まった人）</div>`;
+        html+=popSorted.map(([token,cnt])=>{const p=list.find(x=>x.token===token);return `<div style="font-size:13px;padding:4px 0">${p?p.nick:token}：${cnt}人から希望</div>`;}).join('');
+      }
+      const unsent=list.filter(p=>!p.submitted);
+      if(unsent.length){
+        html+=`<div style="font-weight:900;font-size:13px;color:#E65100;margin:12px 0 6px">⚠️ 未送信（${unsent.length}名）</div>`;
+        html+=unsent.map(p=>`<div style="font-size:13px;padding:3px 0">${p.nick}</div>`).join('');
+      }
+      c.innerHTML=html;
+    }).catch(()=>{c.innerHTML='<div style="color:red;font-size:13px">通信エラー</div>';});
   } else if(tab==='interested'){
     const data=JSON.parse(localStorage.getItem('bbq_interested')||'{}');
     c.innerHTML=Object.entries(data).map(([fromId,toId])=>{
