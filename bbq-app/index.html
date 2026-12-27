@@ -1697,9 +1697,10 @@ function _processChat(text){
         CS.askedAbout.push('no_encounter_material');
         const ack=text.includes('出会う機会')||text.includes('機会が少ない') ? '出会う機会そのものが少ないんだね。' :
                   text.includes('続かない')||text.includes('会っても') ? '会えてもその先が続かないのか。' :
-                  '自分に合う人がどんな人か、まだピンときてない感じかな。';
-        _botMsgs(ack,`参考に1つ。\n${IBJ_DATA.pace}`);
-        setTimeout(()=>_askDepth(),2000);
+                  '話してくれてありがとう。';
+        addBubble('them', ack); CS.exchanges++;
+        setTimeout(()=>addBubble('them', `参考に1つ。\n${IBJ_DATA.pace}`), 800);
+        setTimeout(()=>_askDepth(), 2000);
       } else {
         _askDepth('そうだったんだね。');
       }
@@ -1794,9 +1795,10 @@ function _processChat(text){
         const ack=text.includes('自己紹介') ? '自己紹介の繰り返しって、本当に疲れるよね。' :
                   text.includes('メッセージ')||text.includes('日程') ? 'メッセージや日程調整ってじわじわ消耗するよね。' :
                   text.includes('手応え') ? '会っても進んだ感じがしないのって、一番しんどいところだよね。' :
-                  '全部積み重なってしんどくなってるんだね。';
-        _botMsgs(ack,`今日のBBQって、自己紹介を繰り返さずに\n作業の中で自然に話せたと思わない？\nああいう形の出会いの方が疲れにくいんだって。\n\n参考に1つ。\n${IBJ_DATA.period}`);
-        setTimeout(()=>_askDepth(),2000);
+                  '話してくれてありがとう。';
+        addBubble('them', ack); CS.exchanges++;
+        setTimeout(()=>addBubble('them', `今日のBBQって、自己紹介を繰り返さずに\n作業の中で自然に話せたと思わない？\nああいう形の出会いの方が疲れにくいんだって。\n\n参考に1つ。\n${IBJ_DATA.period}`), 800);
+        setTimeout(()=>_askDepth(), 2000);
       } else {
         _askDepth('そうだったんだね。');
       }
