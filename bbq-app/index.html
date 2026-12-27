@@ -1862,6 +1862,24 @@ function _processChat(text){
     );
     return;
   }
+  if(intent==='no_encounter'){
+    CS.topic='no_encounter';CS.phase='drilling';
+    _botMsgs(
+      '出会いが少ないと、しんどいよね。',
+      '今一番困っているのは、どっちに近い？',
+      ['出会う機会が少ない','会っても続かない','自分に合う人が分からない']
+    );
+    return;
+  }
+  if(intent==='tired'){
+    CS.topic='tired';CS.phase='drilling';
+    _botMsgs(
+      rnd(['わぁ〜、話してくれてありがとう','そっか、それ聞いてよかった']),
+      '婚活って、体力いるよね。\nどの場面で一番疲れる感じがする？',
+      ['自己紹介の繰り返し','メッセージや日程調整','会っても手応えがない','全部まとめてしんどい']
+    );
+    return;
+  }
   if(intent==='looks_concern'){
     CS.topic='looks_concern';CS.phase='drilling';
     addBubble('them',rnd(['容姿のことって、気になるよね。正直に話してくれてありがとう','そっか〜、見た目のことって気になるよね']));
@@ -1925,10 +1943,6 @@ function _processChat(text){
         _botMsgs('自信がないって感じてるんだね。','今日のどの場面で、そう感じた？',['話しかける時','自分の話をする時','相手の反応を見た時']);
       }
       break;
-    case 'no_encounter':
-      CS.topic='no_encounter';CS.phase='drilling';
-      _botMsgs('出会いが少ないと、しんどいよね。','今一番困っているのは、どっちに近い？',['出会う機会が少ない','会っても続かない','自分に合う人が分からない']);
-      break;
     case 'ghosted':
       CS.topic='ghosted';CS.phase='drilling';
       _botMsgs('ドタキャンされると、しんどいよね。\n準備して待っていた分、余計に疲れると思う。','それって、何度も起きてること？',['何度もある','たまにある','最近あった']);
@@ -1952,10 +1966,6 @@ function _processChat(text){
         addBubble('them','花さんは四柱推命もできるから\n生まれ持った気質から\n強みや弱み、つまずきやすいところを\n可視化して見ることもできるよ');
         setTimeout(()=>_botMsg('今一番見てみたいのは、どのあたり？',['自分の強み','自分の弱み','つまずいている問題']),1200);
       },900);
-      break;
-    case 'tired':
-      CS.topic='tired';CS.phase='drilling';
-      _botMsgs(rnd(['わぁ〜、話してくれてありがとう','そっか、それ聞いてよかった']),'婚活って、体力いるよね。\nどの場面で一番疲れる感じがする？',['自己紹介の繰り返し','メッセージや日程調整','会っても手応えがない','全部まとめてしんどい']);
       break;
     case 'future_anxiety':
       CS.topic='future_anxiety';CS.phase='drilling';
