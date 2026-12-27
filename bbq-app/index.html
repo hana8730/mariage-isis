@@ -1151,12 +1151,13 @@ function _renderMidVoteList(){
   if(skipBtn)skipBtn.style.background=MV.skip?'#e8f5e9':'';
 }
 function selectMidVote(id){
-  if(MV.skip)return;
+  // スキップ中にタップしたら自動でスキップ解除して選択開始
+  if(MV.skip){MV.skip=false;}
   if(MV.pref1===id){MV.pref1=MV.pref2;MV.pref2=null;}
   else if(MV.pref2===id){MV.pref2=null;}
   else if(!MV.pref1){MV.pref1=id;}
   else if(!MV.pref2){MV.pref2=id;}
-  else{toast('第1・第2希望が埋まっています。選び直すには選んだ人を再度タップしてください');}
+  else{toast('第1・第2希望が埋まっています。選んだ人を再度タップして解除できます');}
   _renderMidVoteList();
 }
 function toggleMidVoteSkip(){
@@ -1464,9 +1465,12 @@ function _intent(text){
   if(['今はいい','今はいいです','大丈夫です','必要ない','いらない','遠慮します'].some(w=>t.includes(w))) return 'decline';
   if(['年齢','歳','もう遅い','遅すぎ','アラフォー','年取った','年齢的に'].some(w=>t.includes(w))) return 'age_concern';
   if(['顔','容姿','見た目','ルックス','かわいくない','可愛くない','イケメン','イケメンじゃない','外見','写真うつり','顔に自信','ブス','ファッション','写真写り','写真の写り','服装に自信'].some(w=>t.includes(w))) return 'looks_concern';
-  if(['年収','収入','給料','稼ぎ','経済的','生活できる','お金'].some(w=>t.includes(w))) return 'money_concern';
+  if(['年収','収入','給料','稼ぎ','経済的','生活できる'].some(w=>t.includes(w))) return 'money_concern';
   if(['ドタキャン','すっぽかし','約束を破','待ちぼうけ','キャンセルされ'].some(w=>t.includes(w))) return 'ghosted';
-  if((t.includes('相談所')||t.includes('結婚相談'))&&['高そう','高い','費用','料金','値段','入会費','月','敷居','ハードル','怖','迫られ','怪しい'].some(w=>t.includes(w))) return 'consult_cost';
+  // 婚活費用の悩み（「相談所」なしでも「費用がかかる・お金がかかる・高い」等で判定）
+  if(['費用がかかる','費用が高','お金がかかる','婚活費用','高くて','入会費','月会費'].some(w=>t.includes(w))) return 'consult_cost';
+  if((t.includes('相談所')||t.includes('結婚相談'))&&['高そう','高い','費用','料金','値段','入会費','月','敷居','ハードル','怖','迫られ','怪しい','お金'].some(w=>t.includes(w))) return 'consult_cost';
+  if(t.includes('お金')&&['かかる','高い','払えない','なくて','ない'].some(w=>t.includes(w))) return 'consult_cost';
   if(['理想の相手に出会うためには','どうすれば理想','理想の相手に出会うには','理想の人に出会うには','理想の人に出会いたい'].some(w=>t.includes(w))) return 'ideal_how';
   if(['理想の相手に出会えない','理想の人に出会えない','理想の相手がいない','理想の人に会えない','理想の人が見つからない'].some(w=>t.includes(w))) return 'no_ideal';
   if(['強みが分からない','強みが見えない','自分の強み','弱みばかり','同じところでつまずく','いつもつまずく','繰り返してしまう','気質が分からない','自分の型','自分に合う相手が分からない'].some(w=>t.includes(w))) return 'self_discover';
@@ -1709,7 +1713,7 @@ function _processChat(text){
     if(CS.topic==='age_concern'){
       // ユーザーが理由を答えた → 花さんのデータを共有してdepth check
       _botMsgs(
-        `そう感じてしまうのも分かるよ。\n${IBJ_DATA.ratio}。\n年齢だけで無理と決めなくて大丈夫だよ。\n\n実際、${IBJ_DATA.case41}`,
+        `そう感じてしまうのも分かるよ。\n実際こういう話があるよ。\n${IBJ_DATA.case41}`,
         '今その気持ち、どれくらいの感じ？',
         ['今、悩んでいる','少し気になっている','そこまで悩んでいない']
       );
@@ -2043,7 +2047,9 @@ function _processChat(text){
   }
 }
 
+let _chatSessionId=0; // チャット開始ごとにインクリメント（古いAPI返答を無視するため）
 function initChat(){
+  _chatSessionId++;
   const area=document.getElementById('chat-area');
   area.innerHTML='';
   document.getElementById('chat-choices-area').innerHTML='';
@@ -2060,6 +2066,7 @@ function initChat(){
   // showScreen は呼び出し元が担う（ここで呼ぶとフックと無限再帰になるため）
 }
 function openChatWith(firstMsg){
+  _chatSessionId++;
   const area=document.getElementById('chat-area');
   area.innerHTML='';
   document.getElementById('chat-choices-area').innerHTML='';
@@ -2202,11 +2209,17 @@ async function bbqApiButton(choice){
 
 // APIモードのchat処理（_processChatの非同期版）
 async function _processChatAPI(text){
+  const mySession=_chatSessionId; // このリクエスト開始時のセッションIDを記憶
   document.getElementById('chat-choices-area').innerHTML='';
   // phase=doneで相談意思ワードが来たらAPIより先にフロント処理（確実に検知）
   if(CS.phase==='done'){
     const CONSULT_ASK=['花さんに話','どうしたら花さん','花さんどこ','花さんの連絡','相談したい','話してみたい','話せるの','LINE教えて','ライン教えて','連絡したい','連絡先'];
     if(CONSULT_ASK.some(w=>text.includes(w))){ _processChat(text); return; }
+  }
+  // drilling/exploring/depth中はAPIに転送せずフロントで処理（2往復目のスルーを防ぐ）
+  if(['drilling','exploring','depth','consult'].includes(CS.phase)&&CS.topic){
+    _processChat(text);
+    return;
   }
   // 重要ケースはフロントのルールベースを優先（Geminiが汎用返答するため）
   const intent=_intent(text);
@@ -2224,6 +2237,7 @@ async function _processChatAPI(text){
     await bbqApiRegister(S.entryCode);
   }
   const data = await bbqApiChat(text);
+  if(_chatSessionId!==mySession)return; // 途中でチャットがリセットされた場合は古いレスポンスを無視
   if(!data){ _processChat(text); return; }  // API失敗時はフロントのルールベースにフォールバック
 
   // APIモードでもフロント側で回数を必ずカウント（深さ確認の判定に使う）
