@@ -1425,8 +1425,8 @@ function initVideo(){
 // ============================================================
 // CHAT - 状態管理型会話システム
 // ============================================================
-let CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,freeWorryCount:0,lastGenRespIdx:-1,askedAbout:[],consultOffered:false,consultDeclined:false};
-function _resetCS(){CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,freeWorryCount:0,lastGenRespIdx:-1,askedAbout:[],consultOffered:false,consultDeclined:false};}
+let CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,freeWorryCount:0,lastGenRespIdx:-1,askedAbout:[],consultOffered:false,consultDeclined:false,clarifyCount:0};
+function _resetCS(){CS={phase:'opening',topic:null,drillTopic:null,exchanges:0,freeWorryCount:0,lastGenRespIdx:-1,askedAbout:[],consultOffered:false,consultDeclined:false,clarifyCount:0};}
 
 // 悩みワードが含まれるか判定（楽しい感想だけの入力を除外するため）
 function _hasWorryWords(t){
@@ -1457,7 +1457,9 @@ function _intent(text){
   if(['伝えられなかった','伝えたかった','言えなかった','思いを','気持ちを伝','あまりできなかった','伝わらなかった'].some(w=>t.includes(w))) return 'convey';
   if(['自信がない','自信ない','自信がなくて','自分に自信','どうせ私','どうせ自分'].some(w=>t.includes(w))) return 'confidence';
   if(['やる気','モチベ','モチベーション','婚活やめたい','婚活疲れ','やめようか','ペースが落ち','気持ちが続かな'].some(w=>t.includes(w))) return 'motivation';
+  // no_encounter: 出会いへの願望・疑問（感想文は除外）
   if(['出会いがない','出会いがありません','出会いが少ない','出会えない','出会えません','いい人がいない','いい出会い','続かない','選ばれない','マッチングしない','モテない'].some(w=>t.includes(w))) return 'no_encounter';
+  if(['出会いたい','出会えるかな','出会うには','出会えるには','出会えれば','出会えるよう','どうすれば出会','いい人に出会','どうやって出会','出会えるよう'].some(w=>t.includes(w))&&!['楽しかった','良かった','出会えてよかった','出会えた！','出会えてうれし','今日出会った人'].some(w=>t.includes(w))) return 'no_encounter';
   if(['気になる人','いい人がいた','また話したい','また会いたい','マッチングが気になる'].some(w=>t.includes(w))) return 'interested';
   if(['今悩んでいる','今、悩','今悩んでる','悩んでいる','悩んでる','困っている','困ってる','困ってい','困っとる','相談したい','助けて'].some(w=>t.includes(w))) return 'troubled';
   if(['そこまで悩んでいない','悩んでいない','悩んでない','そこまでじゃない','特に悩んでない','今は大丈夫','大丈夫だと思う','今は大丈夫です'].some(w=>t.includes(w))) return 'not_troubled';
@@ -1474,9 +1476,17 @@ function _intent(text){
   if(['理想の相手に出会うためには','どうすれば理想','理想の相手に出会うには','理想の人に出会うには','理想の人に出会いたい'].some(w=>t.includes(w))) return 'ideal_how';
   if(['理想の相手に出会えない','理想の人に出会えない','理想の相手がいない','理想の人に会えない','理想の人が見つからない'].some(w=>t.includes(w))) return 'no_ideal';
   if(['強みが分からない','強みが見えない','自分の強み','弱みばかり','同じところでつまずく','いつもつまずく','繰り返してしまう','気質が分からない','自分の型','自分に合う相手が分からない'].some(w=>t.includes(w))) return 'self_discover';
-  if(['疲れ','面倒','しんどい','消耗','ぐったり','もう嫌','メッセージが面倒','日程調整が面倒','自己紹介の繰り返し','同じ会話','進んだ感じがしない','手応えがない'].some(w=>t.includes(w))) return 'tired';
+  if(['疲れ','面倒','しんどい','消耗','ぐったり','もう嫌','メッセージが面倒','日程調整が面倒','自己紹介の繰り返し','同じ会話','進んだ感じがしない','手応えがない','婚活に疲れてきた','疲れてきた'].some(w=>t.includes(w))) return 'tired';
   if(['結婚できるか','本当に出会えるか','ちゃんと結婚できる','一生結婚できない','結婚できないかも','このまま独身','一生一人','結婚できるんだろうか'].some(w=>t.includes(w))) return 'future_anxiety';
   if(['時間がない','時間が取れない','予定が合わない','忙しくて','休みがない','なかなか会えない','スケジュールが合わない','仕事が忙し'].some(w=>t.includes(w))) return 'no_time';
+  // 深掘りボタン選択後のマッピング（分類選択肢を各intへ）
+  if(t==='出会いのこと'||t==='出会う機会が少ない'||t==='会えても続かない') return 'no_encounter';
+  if(t==='費用・相談所のこと'||t==='費用のことが気になっている') return 'consult_cost';
+  if(t==='年齢のこと'||t==='年齢のことが不安') return 'age_concern';
+  if(t==='婚活疲れてきた'||t==='婚活に疲れてきた') return 'tired';
+  if(t==='自信・会話のこと') return 'confidence';
+  if(t==='うまくいかない感じ') return 'troubled';
+  if(t==='別のことが気になっている') return 'unknown';
   return 'unknown';
 }
 
@@ -2232,11 +2242,44 @@ async function _processChatAPI(text){
   const intent=_intent(text);
   const FRONT_PRIORITY=['date_ended','ii_hito','consult_cost','age_concern','looks_concern','money_concern','self_discover','ghosted','no_encounter','ideal_how','no_ideal','nervous','troubled','confidence','convey','tired','future_anxiety','motivation','no_time'];
   if(FRONT_PRIORITY.includes(intent)){
-    // 前の話題が残っていたら新しい話題としてリセット
     if(CS.phase!=='consult'&&CS.phase!=='depth'&&CS.phase!=='done'){
       CS.phase='opening';CS.topic=null;CS.drillTopic=null;
     }
+    CS.clarifyCount=0; // 深掘り後に分類が判定できたらカウントリセット
     _processChat(text);
+    return;
+  }
+  // ── unknown: Gemini送信せず深掘り質問フローへ ─────────────
+  if(intent==='unknown'&&!CS.topic){
+    CS.exchanges++;
+    if(CS.clarifyCount>=2){
+      // 2回聞いても不明 → 悩みの分類ボタンを出す
+      addBubble('them','どの部分が一番気になっているか\n選んでみて？');
+      setTimeout(()=>_showChoices(['出会いのこと','費用・相談所のこと','年齢のこと','婚活疲れてきた','自信・会話のこと','その他']),600);
+      CS.clarifyCount=0;
+    } else {
+      // 深掘り質問（1回目 or 2回目）
+      const q1s=[
+        ['出会','出会う機会が少ない感じ？\nそれとも、会えても次につながらない感じ？',['出会う機会が少ない','会えても続かない']],
+        ['費用','相談所の費用のことが気になっている感じ？',['費用のことが気になっている','別のことが気になっている']],
+        ['年齢','年齢のことが不安な感じ？',['年齢のことが不安','別のことが気になっている']],
+        ['疲れ','婚活に疲れてきた感じ？\nそれとも、うまくいかない感じ？',['婚活に疲れてきた','うまくいかない感じ']],
+      ];
+      let matched=null;
+      for(const[kw,q,btns] of q1s){if(text.includes(kw)){matched=[q,btns];break;}}
+      if(matched){
+        addBubble('them',matched[0]);
+        setTimeout(()=>_showChoices(matched[1]),600);
+      } else {
+        const q2=[
+          'もう少し教えて。\n今一番気になっているのは、どんなこと？',
+          ['出会いのこと','自信や会話のこと','婚活の費用','年齢のこと','婚活が疲れてきた'],
+        ];
+        addBubble('them',q2[0]);
+        setTimeout(()=>_showChoices(q2[1]),600);
+      }
+      CS.clarifyCount++;
+    }
     return;
   }
   // session_tokenがなければコードで再取得を試みる
