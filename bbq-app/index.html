@@ -2455,6 +2455,18 @@ function showParticipantDetail(id){
     const matLabel={'cost':'費用（72万円試算）','age_concern':'年齢','ratio':'成婚率','pace':'活動ペース','period':'活動期間','omiai':'お見合い件数','case41':'41歳成婚事例','none':'—'};
     const hesReasons=p.hesitation_reasons&&p.hesitation_reasons.length?
       p.hesitation_reasons.map(r=>`<li>${r}</li>`).join(''):'なし';
+    // 感情の検出（ユーザー発言から）
+    const emoKW={ポジティブ:['楽しかった','嬉しかった','楽しい','良かった','よかった','素敵','好き','嬉しい','最高','幸せ'],不安:['不安','心配','怖い','大丈夫かな','どうしよう','焦り'],疲れ:['疲れ','しんどい','面倒','つらい','辛い','消耗'],落ち込み:['落ち込ん','ショック','悲しい','気になっちゃう']};
+    const uMsg=chat.filter(m=>m.role==='me').map(m=>m.content).join(' ');
+    const detectedEmo=Object.entries(emoKW).filter(([,kws])=>kws.some(w=>uMsg.includes(w))).map(([l])=>l);
+    const emoHtml=detectedEmo.length?detectedEmo.map(e=>`<span style="background:#FFF3E0;color:#E65100;border-radius:8px;padding:2px 8px;font-size:12px;margin-right:4px">${e}</span>`).join(''):'<span style="color:#999;font-size:12px">検出なし</span>';
+    // 相談導線の履歴
+    const consultHistory=[];
+    if(p.depth_checked) consultHistory.push('💬 深さ確認あり');
+    if(p.consult_offered&&!p.consult_declined) consultHistory.push('📱 LINE相談を案内済み');
+    if(p.consult_offered&&p.consult_declined) consultHistory.push('📱 LINE相談を案内 → ❌ 断られた');
+    if(!p.depth_checked&&!p.consult_offered) consultHistory.push('未実施');
+    const consultHistHtml=consultHistory.map(i=>`<div style="font-size:12px;padding:2px 0">${i}</div>`).join('');
     const chatHtml=chat.length?chat.map(m=>`
 <div style="display:flex;${m.role==='me'?'justify-content:flex-end':''}margin:3px 0">
   <div style="max-width:80%;background:${m.role==='me'?'var(--green)':'#f0f0f0'};color:${m.role==='me'?'#fff':'#333'};border-radius:10px;padding:6px 10px;font-size:12px;white-space:pre-wrap">${m.content}</div>
@@ -2483,6 +2495,10 @@ function showParticipantDetail(id){
       <div>会話回数：<b>${p.exchange_count}回</b></div>
       <div>LINE相談：<b>${p.consult_offered?(p.consult_declined?'断った':'表示済み'):'未表示'}</b></div>
     </div>
+    <div style="font-weight:700;font-size:12px;margin-bottom:4px">感情</div>
+    <div style="margin-bottom:8px">${emoHtml}</div>
+    <div style="font-weight:700;font-size:12px;margin-bottom:4px">相談導線の履歴</div>
+    <div style="margin-bottom:8px">${consultHistHtml}</div>
     <div style="font-weight:700;font-size:12px;margin-bottom:4px">躊躇のサイン</div>
     <ul style="font-size:12px;margin:0;padding-left:16px;color:${p.hesitation_flag?'#c62828':'#999'}">${hesReasons}</ul>
   </div>
@@ -2495,8 +2511,11 @@ function showParticipantDetail(id){
 }
 
 function switchOrgTab(btn){
-  document.querySelectorAll('.org-tab').forEach(t=>t.classList.remove('active'));
+  const inactiveStyle='background:#fff;color:#333;border:2px solid #ddd;border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap';
+  const activeStyle='background:var(--green);color:#fff;border:2px solid var(--green);border-radius:20px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap';
+  document.querySelectorAll('.org-tab').forEach(t=>{t.classList.remove('active');t.style.cssText=inactiveStyle;});
   btn.classList.add('active');
+  btn.style.cssText=activeStyle;
   renderOrgTab(btn.dataset.tab);
 }
 function initOrg(){
