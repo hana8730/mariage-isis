@@ -1445,7 +1445,10 @@ function _intent(text){
   if(['もう少しフリータイム','フリータイムがもう少し','フリータイムが短','フリータイムが足り','もっとフリータイム','もっとゆっくり話','話す時間が足り','時間が足りなかった'].some(w=>t.includes(w))) return 'freetime';
   if(t.includes('フリータイム')&&['短かった','短すぎ','足りなかった','欲しかった','あった方が','もう少し','もっと'].some(w=>t.includes(w))) return 'freetime';
   // positive（フリータイム要望でないと確認してから）
-  if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間'].some(w=>t.includes(w))) return 'positive';
+  if(['楽しかった','よかった','良かった','面白かった','楽しめた','嬉しかった','いい時間','素敵だった','素敵な人','素敵でした','いい人だった','いい人がいた','気になる人がいた','雰囲気が良かった','また来たい','最高だった','ありがとうございました'].some(w=>t.includes(w))) return 'positive';
+  // 感想文（出会った・会えた・話せた系の過去形ポジティブ）
+  if(t.includes('出会った')&&['素敵','良かった','嬉しかった','楽しかった','最高','よかった'].some(w=>t.includes(w))) return 'positive';
+  if(t.includes('話せた')&&!t.includes('話せなかった')&&!t.includes('うまく話せ')) return 'positive';
   // 残りのフリータイム関連
   if(['フリータイム','もっと話したかった','ゆっくり話','短かった','短すぎ'].some(w=>t.includes(w))) return 'freetime';
   // 「3回目のデートを控えている」→ 事前不安としてnervousへ（date_endedとは別扱い）
@@ -1459,7 +1462,9 @@ function _intent(text){
   if(['やる気','モチベ','モチベーション','婚活やめたい','婚活疲れ','やめようか','ペースが落ち','気持ちが続かな'].some(w=>t.includes(w))) return 'motivation';
   // no_encounter: 出会いへの願望・疑問（感想文は除外）
   if(['出会いがない','出会いがありません','出会いが少ない','出会えない','出会えません','いい人がいない','いい出会い','続かない','選ばれない','マッチングしない','モテない'].some(w=>t.includes(w))) return 'no_encounter';
-  if(['出会いたい','出会えるかな','出会うには','出会えるには','出会えれば','出会えるよう','どうすれば出会','いい人に出会','どうやって出会','出会えるよう'].some(w=>t.includes(w))&&!['楽しかった','良かった','出会えてよかった','出会えた！','出会えてうれし','今日出会った人'].some(w=>t.includes(w))) return 'no_encounter';
+  if(['出会いたい','出会えるかな','出会うには','出会えるには','出会えれば','出会えるよう','どうすれば出会','いい人に出会','どうやって出会'].some(w=>t.includes(w))&&!['楽しかった','良かった','出会えてよかった','出会えた！','出会えてうれし','今日出会った人','素敵'].some(w=>t.includes(w))) return 'no_encounter';
+  // 願望・希望形パターン（〜ないかな、〜ほしい、〜たらいいな）
+  if(['いい人いないかな','いい人がいないかな','好きな人いないかな','いい出会いないかな','出会えたらいいな','出会えたらな','いい人に会えたら','いい人があらわれ','いい人があらわれたら'].some(w=>t.includes(w))) return 'no_encounter';
   if(['気になる人','いい人がいた','また話したい','また会いたい','マッチングが気になる'].some(w=>t.includes(w))) return 'interested';
   if(['今悩んでいる','今、悩','今悩んでる','悩んでいる','悩んでる','困っている','困ってる','困ってい','困っとる','相談したい','助けて'].some(w=>t.includes(w))) return 'troubled';
   if(['そこまで悩んでいない','悩んでいない','悩んでない','そこまでじゃない','特に悩んでない','今は大丈夫','大丈夫だと思う','今は大丈夫です'].some(w=>t.includes(w))) return 'not_troubled';
@@ -2107,7 +2112,7 @@ function addBubble(who,text){
 }
 function renderChatChoices(choices){
   const area=document.getElementById('chat-choices-area');
-  area.innerHTML=choices.slice(0,4).map(c=>`<button class="chat-choice" onclick="chatChoose('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
+  area.innerHTML=choices.map(c=>`<button class="chat-choice" onclick="chatChoose('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
 }
 function chatChoose(val){
   addBubble('me',val);
